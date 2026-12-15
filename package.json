@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/config",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "The tooling configuration Han Dijit's @handijitcom/* packages and apps share: ESLint flat config, Prettier, TypeScript base configs, Vitest presets and dependency-cruiser rules, as a library preset and an app preset.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
@@ -41,14 +41,22 @@
       "types": "./build/dependency-cruiser.d.mts",
       "default": "./build/dependency-cruiser.mjs"
     },
+    "./smoke-install": {
+      "types": "./build/smoke-install.d.mts",
+      "default": "./build/smoke-install.mjs"
+    },
     "./tsconfig/*.json": "./tsconfig/*.json",
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "handijit-smoke-install": "./bin/handijit-smoke-install.mjs"
   },
   "sideEffects": [
     "./build/vitest-setup.mjs"
   ],
   "files": [
     "build",
+    "bin",
     "tsconfig",
     "README.md",
     "CHANGELOG.md",

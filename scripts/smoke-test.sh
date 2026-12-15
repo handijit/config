@@ -169,4 +169,18 @@ rm vitest.empty.config.mts empty.log
 echo "smoke: dependency-cruiser"
 ./node_modules/.bin/depcruise lib --config .dependency-cruiser.mjs
 
+echo "smoke: handijit-smoke-install pins the lockfile's versions"
+if node node_modules/@handijitcom/config/bin/handijit-smoke-install.mjs > usage.log 2>&1; then
+  echo "smoke: handijit-smoke-install ran without its arguments" >&2
+  exit 1
+fi
+grep -q "usage: handijit-smoke-install" usage.log
+printf '{"packages":{"node_modules/zod":{"version":"4.1.0"}}}' > package-lock.json
+node --input-type=module -e "
+import { pinnedSpecs } from '@handijitcom/config/smoke-install';
+const specs = pinnedSpecs(JSON.parse(await (await import('node:fs/promises')).readFile('package-lock.json', 'utf8')), ['zod']);
+if (specs[0] !== 'zod@4.1.0') throw new Error('smoke-install: ' + specs[0]);
+"
+rm usage.log package-lock.json
+
 echo "smoke: the packed tarball works through every published entry"

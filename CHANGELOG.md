@@ -7,6 +7,15 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- `handijit-smoke-install` (bin) and `@handijitcom/config/smoke-install` (`pinnedSpecs`,
+  `smokeInstall`): a package's smoke test installs its peers at the exact versions its
+  `package-lock.json` holds, never a range, so a publish sweep no longer fails on npm's tarball
+  lag. A name the lockfile does not hold is refused.
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed

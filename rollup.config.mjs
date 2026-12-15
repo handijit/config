@@ -12,6 +12,8 @@ const ENTRIES = {
   vitest: "./lib/vitest.ts",
   "vitest-setup": "./lib/vitest-setup.ts",
   "dependency-cruiser": "./lib/dependency-cruiser.ts",
+  // A smoke test's peers at the lockfile's versions (1.1, `handijit-smoke-install`).
+  "smoke-install": "./lib/smoke-install.ts",
 };
 
 // Files Vitest loads by path from `vitest.mjs`, not entries: built next to it, no declarations.

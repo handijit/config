@@ -397,6 +397,19 @@ global setup file that, when coverage is on, fails the run if `coverage.include`
 `app(options?)`: `main`, `preload`, `renderer`, `shared` (regular expressions, default
 `^src/<layer>/`), `sharedForPreload` (`^src/shared/(constants|types)/`), `tsConfig`, `entries`.
 
+### `@handijitcom/config/smoke-install` and `handijit-smoke-install` (1.1)
+
+A package's smoke test installs its peers at the versions its lockfile holds, never a range
+(NPM_PACKAGE.md), so it neither tests something other than what `verify` saw nor fails while npm
+still serves a version just published elsewhere. In the scratch project the smoke test made:
+
+```sh
+npx --prefix "$ROOT" handijit-smoke-install "$ROOT" --tarball "$TARBALL" react react-dom @handijitcom/ui
+```
+
+Every name must be in the package's lockfile (a peer is a dev dependency too). `pinnedSpecs(lock,
+names)` and `smokeInstall({ root, into, names, extra })` are the same from a script.
+
 ## Adopting it in an existing package
 
 Switching a package that carries this configuration by hand over to the presets, taking

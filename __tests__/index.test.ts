@@ -7,6 +7,7 @@ import * as dependencyCruiser from "../lib/dependency-cruiser";
 import * as eslint from "../lib/eslint";
 import * as prettier from "../lib/prettier";
 import * as prettierApp from "../lib/prettier-app";
+import * as smokeInstall from "../lib/smoke-install";
 import * as vitest from "../lib/vitest";
 import * as vitestSetup from "../lib/vitest-setup";
 
@@ -45,6 +46,7 @@ const SURFACE: [string, object, string[]][] = [
   ["./vitest", vitest, ["app", "library"]],
   ["./vitest/setup", vitestSetup, []],
   ["./dependency-cruiser", dependencyCruiser, ["app", "library"]],
+  ["./smoke-install", smokeInstall, ["pinnedSpecs", "smokeInstall"]],
 ];
 
 describe("public entry points", () => {
