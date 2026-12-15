@@ -8,7 +8,7 @@ The tooling configuration Han Dijit's `@handijitcom/*` packages and Electron des
 share, in one package: ESLint (flat config), Prettier, TypeScript base configs, Vitest presets
 and dependency-cruiser rules, each as a **library** preset (an npm package) and an **app**
 preset (an Electron program with main, preload and renderer), plus **React Native** presets
-for a bare RN app (1.2).
+for a bare RN app (1.2) and **Next.js** presets for a web app (1.4).
 
 > Ported from `@handijit/config` 1.0.1, which is deprecated with the rest of the `@handijit`
 > scope. See [Migrating from `@handijit/config`](#migrating-from-handijitconfig).
@@ -33,6 +33,7 @@ for a bare RN app (1.2).
 - [A library (an `@handijitcom/*` package)](#a-library-an-handijitcom-package)
 - [An app (an Electron desktop program)](#an-app-an-electron-desktop-program)
 - [A React Native app (bare, Hermes)](#a-react-native-app-bare-hermes)
+- [A Next.js app](#a-nextjs-app)
 - [What the rules enforce, and why](#what-the-rules-enforce-and-why)
 - [API](#api)
 - [Adopting it in an existing package](#adopting-it-in-an-existing-package)
@@ -45,20 +46,22 @@ for a bare RN app (1.2).
 ## Requirements
 
 - Node.js 24 or later (ES modules only: every entry is an `.mjs` file with a `.d.mts`).
-- ESLint 10, Prettier 3, TypeScript 6 (the `typescript` name, see below) and, for the presets
+- ESLint 9.39 or later, or ESLint 10 (see [ESLint 9 and 10](#eslint-9-and-10)), Prettier 3,
+  TypeScript 6 (the `typescript` name, see below) and, for the presets
   that use them, Vitest 5 with `@vitest/coverage-v8` and `jsdom`, and dependency-cruiser 18.
 - Type checking runs on TypeScript 7 (`@typescript/native`); typescript-eslint and the Rollup
   plugins use the TypeScript 6 API. A repository therefore installs both:
   `"typescript": "npm:@typescript/typescript6@^6"` and `"@typescript/native": "npm:typescript@^7"`,
   and `npx tsc -v` prints 7.
 
-| Entry                                    | Peers it needs                           |
-| ---------------------------------------- | ---------------------------------------- |
-| `@handijitcom/config/eslint`             | `eslint`, `typescript`                   |
-| `@handijitcom/config/prettier`, `/app`   | `prettier`                               |
-| `@handijitcom/config/tsconfig/*.json`    | `typescript` / `@typescript/native`      |
-| `@handijitcom/config/vitest`             | `vitest`, `@vitest/coverage-v8`, `jsdom` |
-| `@handijitcom/config/dependency-cruiser` | `dependency-cruiser`                     |
+| Entry                                    | Peers it needs                                                  |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| `@handijitcom/config/eslint`             | `eslint`, `typescript`                                          |
+| `@handijitcom/config/eslint/next`        | `eslint`, `typescript`, `eslint-config-next` 16.4+ (and `next`) |
+| `@handijitcom/config/prettier`, `/app`   | `prettier`                                                      |
+| `@handijitcom/config/tsconfig/*.json`    | `typescript` / `@typescript/native`                             |
+| `@handijitcom/config/vitest`             | `vitest`, `@vitest/coverage-v8`, `jsdom`                        |
+| `@handijitcom/config/dependency-cruiser` | `dependency-cruiser`                                            |
 
 ## Installation
 
@@ -251,8 +254,7 @@ import { app } from "@handijitcom/config/dependency-cruiser";
 export default app();
 ```
 
-A Next.js site keeps `eslint-config-next` (`NEXT_FRONTEND.md` section 11) and takes only the
-app Prettier style and, if it wants them, the dependency-cruiser and Vitest helpers from here.
+A Next.js app has presets of its own: see [A Next.js app](#a-nextjs-app).
 
 ## A React Native app (bare, Hermes)
 
@@ -334,6 +336,113 @@ packages, then `react-native` and the libraries named after it, then `@/componen
 `@/schemas`, the rest of `@/*` (helpers, constants, theme, native...), and `./styles` last,
 each group set off by a blank line. dependency-cruiser resolves like Metro: the `react-native`
 condition, `.ios`, `.android` and `.native` files, and asset extensions left out.
+
+## A Next.js app
+
+The layout of `NEXT_FRONTEND.md` section 2: `src/` with `app`, `actions`, `components`,
+`containers`, `layouts`, `providers`, `services`, `store`, `hooks`, `helpers`, `constants`,
+`types`, `enums`, `schemas`, the alias `@/*`, and tests in `tests/` and `e2e/`. The ESLint preset
+is its own entry, `@handijitcom/config/eslint/next`, because it imports `eslint-config-next`, an
+optional peer: a package, an Electron program or an RN app never installs it.
+
+```sh
+npm install --save-dev @handijitcom/config eslint eslint-config-next prettier dependency-cruiser
+```
+
+`eslint.config.mjs`:
+
+```js
+import { nextApp } from "@handijitcom/config/eslint/next";
+
+export default nextApp({ rootDir: import.meta.dirname });
+```
+
+`.dependency-cruiser.mjs`:
+
+```js
+import { nextApp } from "@handijitcom/config/dependency-cruiser";
+
+export default nextApp();
+```
+
+`package.json`:
+
+```json
+{
+  "prettier": "@handijitcom/config/prettier/app",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "architecture": "depcruise src --config .dependency-cruiser.mjs"
+  }
+}
+```
+
+What `nextApp` adds on top of `eslint-config-next`'s `core-web-vitals` and `typescript` configs
+(every rule an error, never a warning, so `--max-warnings 0` reads the same):
+
+- `consistent-type-imports`, and `eqeqeq` with the `x == null` idiom (section 11).
+- The import order of section 5, each group set off by a blank line: packages, then `next`, then
+  `@/components`, `@/containers`, `@/layouts` and `@/providers`, `@/hooks`, `@/services` and
+  `@/actions`, `@/store`, `@/types`, `@/enums` and `@/schemas`, the rest of `@/*` (helpers,
+  constants), and the stylesheet last; no duplicate imports (`prefer-inline`). Both run on
+  `eslint-plugin-import-x`, since `eslint-plugin-import`'s `import/order`, which
+  `eslint-config-next` bundles, crashes on ESLint 10; `import/order` is turned off.
+- In `src`: no relative import but a component's own `./index.module.scss`; `console` only for
+  `warn`, `error` and `info`.
+- The pure layer (`helpers`, `constants`, `types`, `enums`, `schemas`): no services, actions, UI,
+  hooks or store, and Next and React as types only.
+- "ui first" (`TASARIM.md` section 13): no raw `button`, `select`, `textarea`, `table`, `dialog`,
+  `input` (a hidden one excepted), `h1`-`h6` or `p` in `src/**/*.tsx`.
+- Focused tests rejected; Prettier last. `import/no-anonymous-default-export` is off (a service
+  is a default-exported object) and `@next/next/no-html-link-for-pages` too (the App Router has
+  no pages directory).
+
+What `nextApp` enforces in dependency-cruiser, on resolved paths, besides no cycles, no orphans
+(the route tree and `proxy`, `middleware`, `instrumentation` stand alone), nothing unresolvable
+and no package missing from `package.json`; type-only imports never count:
+
+| Files                                               | May not import                                                                                                                   |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `helpers`, `constants`, `types`, `enums`, `schemas` | `services`, `actions`, `app`, `components`, `containers`, `layouts`, `providers`, `hooks`, `store`; `next`, `react`, `react-dom` |
+| `services`                                          | `app`, `components`, `containers`, `layouts`, `providers`, `hooks`, `actions`                                                    |
+| `components`                                        | `services`                                                                                                                       |
+| `actions`                                           | `app`, `components`, `containers`, `layouts`, `providers`                                                                        |
+| `hooks`, `providers`                                | `services`                                                                                                                       |
+
+An app with a workspace package of shared screens names it as its own code and puts its folders
+in the order's groups; a rule of its own goes after the preset's:
+
+```js
+// eslint.config.mjs
+export default [
+  ...nextApp({
+    rootDir: import.meta.dirname,
+    internal: '^@(/|acme/)',
+    orderGroups: {
+      components: ['@acme/core/{screens,components}/**'],
+      hooks: ['@acme/core/hooks/**'],
+    },
+  }),
+  { rules: { '@typescript-eslint/consistent-type-definitions': ['error', 'type'] } },
+];
+
+// .dependency-cruiser.mjs
+const config = nextApp();
+config.forbidden.push({
+  name: 'core-is-platform-free',
+  severity: 'error',
+  from: { path: 'packages/core/' },
+  to: { path: '^src/' },
+});
+export default config;
+```
+
+### ESLint 9 and 10
+
+Every preset runs on ESLint 9.39 and on ESLint 10; the test suite passes on 9.39.0, 9.39.5 and 10. `eslint-config-next` 16 works on both too, except `eslint-plugin-import`'s `import/order`
+(and `dynamic-import-chunkname`), which call a `SourceCode` method ESLint 10 removed and crash
+when they report; `nextApp` orders imports with `eslint-plugin-import-x` instead, so a Next app
+can move to ESLint 10 with it.
 
 ## What the rules enforce, and why
 
@@ -453,6 +562,24 @@ renderer; `restrict` adds `no-restricted-imports` patterns to the same rule.
 | `relativeImports`      | `boolean`                     | `false` (relative imports banned but `./styles`)                                                              |
 | `ignores`              | `string[]`                    | `[]` (besides the generated output and `android/`, `ios/`, `vendor/`)                                         |
 
+`nextApp(options)`, the Next.js app preset, from `@handijitcom/config/eslint/next` (1.4):
+
+| Option            | Type                                        | Default                                                                                |
+| ----------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `rootDir`         | `string`                                    | (required)                                                                             |
+| `source`          | `string`                                    | `"src"` (the layers are its folders)                                                   |
+| `tests`           | `string[]`                                  | `["tests/**/*.{ts,tsx}", "e2e/**/*.ts"]`                                               |
+| `project`         | `string \| string[] \| false`               | `false` (the type-aware promise rules off)                                             |
+| `typed`           | `string[]`                                  | the source and the tests                                                               |
+| `internal`        | `string`                                    | `"^@/"`, the specifiers that are the app's own code                                    |
+| `orderGroups`     | `Partial<Record<NextOrderGroup, string[]>>` | `{}`; patterns added to `components`, `hooks`, `services`, `store` or `types`          |
+| `allowConsole`    | `string[]`                                  | `["warn", "error", "info"]`                                                            |
+| `relativeImports` | `boolean`                                   | `false` (relative imports banned but `./index.module.scss`)                            |
+| `uiFirst`         | `boolean`                                   | `true` (raw controls and text elements rejected)                                       |
+| `ignores`         | `string[]`                                  | `[]` (besides the generated output, `.next/`, `next-env.d.ts`, the Playwright reports) |
+
+Types: `NextAppOptions`, `NextOrderGroup`.
+
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
 `publicApi({ files? })`, `react({ files? })`, `tests({ files? })`, `scripts({ files? })`,
@@ -503,6 +630,10 @@ global setup file that, when coverage is on, fails the run if `coverage.include`
 `reactNative(options?)` (1.2): `source` (`"src"`), `nativeLibraries` (package names, `@scope/*`
 for a scope; default `NATIVE_LIBRARIES`), `extraNativeLibraries` (1.3, added to the list),
 `tsConfig` (`"tsconfig.json"`), `entries`. `NATIVE_LIBRARIES` (1.3) is exported here as well.
+
+`nextApp(options?)` (1.4): `source` (`"src"`), `tsConfig` (`"tsconfig.json"`), `entries` (paths
+that may stand alone besides `<source>/app/` and `proxy`, `middleware`, `instrumentation`).
+Stylesheets, images, fonts and `.d.ts` files are left out of the graph. Type: `NextAppOptions`.
 
 ### `@handijitcom/config/smoke-install` and `handijit-smoke-install` (1.1)
 
@@ -635,16 +766,17 @@ npm install
 npm run verify   # lint, architecture, typecheck, tests (100 % coverage), build, package lint, smoke test
 ```
 
-- `lib/` is the source: `eslint/` (globs, blocks, patterns, layers, the three presets) behind the
-  `eslint.ts` barrel, `prettier.ts`, `vitest.ts`, `vitest-setup.ts`, `vitest-coverage.ts` (the
+- `lib/` is the source: `eslint/` (globs, blocks, patterns, layers, the four presets) behind the
+  `eslint.ts` barrel and, for `next-app.ts`, the `eslint-next.ts` one, `prettier.ts`, `vitest.ts`, `vitest-setup.ts`, `vitest-coverage.ts` (the
   coverage guard, built next to `vitest.mjs` but not an entry), `dependency-cruiser.ts`, and
-  `shared/react-native.ts`, the RN layer model both RN presets read.
+  `shared/react-native.ts` and `shared/next.ts`, the layer models both RN and both Next presets
+  read.
   `tsconfig/` ships as written.
 - The repository lints, formats, cruises and tests itself with its own presets, loaded from the
   source (through `jiti` where a tool reads plain JavaScript).
 - `__tests__/fixtures` holds small inputs: ESLint runs on virtual files and one typed file,
-  TypeScript 6 and 7 on two tsconfig fixtures, dependency-cruiser on a library and an app that
-  break rules on purpose. Unit tests only, no end-to-end tests (`NPM_PACKAGE.md` section 12).
+  TypeScript 6 and 7 on two tsconfig fixtures, dependency-cruiser and the typed Next preset on a
+  library, an Electron app, an RN app and a Next app that break rules on purpose. Unit tests only, no end-to-end tests (`NPM_PACKAGE.md` section 12).
 - `scripts/smoke-test.sh` unpacks the packed tarball into a scratch library next to the installed
   tools and runs every tool through the published names, offline.
 

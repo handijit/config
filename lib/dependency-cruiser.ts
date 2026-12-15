@@ -12,6 +12,7 @@ import {
   PURE,
   UI,
 } from "./shared/react-native";
+import { NEXT_NOT_PURE, NEXT_PURE, NEXT_UI } from "./shared/next";
 
 /** Where a layer's code runs; the same model as the ESLint layers. */
 type Environment = "shared" | "main" | "preload" | "renderer";
@@ -78,6 +79,22 @@ type ReactNativeOptions = {
    */
   tsConfig?: string;
   /** Paths (regular expressions) that may stand alone. */
+  entries?: string[];
+};
+
+/** Options of the `nextApp` preset. */
+type NextAppOptions = {
+  /** The source directory; the layers are its folders (NEXT_FRONTEND.md section 2). Default `src`. */
+  source?: string;
+  /**
+   * The tsconfig whose paths resolve the `@/*` alias. Default `tsconfig.json`, which spells the
+   * paths out (dependency-cruiser does not understand `${configDir}`).
+   */
+  tsConfig?: string;
+  /**
+   * Paths (regular expressions) that may stand alone, besides the route tree (`<source>/app/`) and
+   * the root files Next loads by name (`proxy`, `middleware`, `instrumentation`).
+   */
   entries?: string[];
 };
 
@@ -175,6 +192,13 @@ const METRO = {
     ]),
     ...EXTENSIONS,
   ],
+};
+
+/** How Next resolves, with the stylesheets, images and fonts a page imports left out. */
+const NEXT = {
+  ...NODE,
+  exclude:
+    "\\.(css|scss|sass|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|json)$|\\.d\\.ts$",
 };
 
 /** The resolution settings: TypeScript paths, `exports` maps, type-only imports marked. */
@@ -444,11 +468,87 @@ const reactNative = ({
   };
 };
 
+const NEXT_FRAMEWORK =
+  "(^|/)node_modules/(next|react|react-dom)/|^(next|react|react-dom)(/|$)";
+
+/**
+ * The preset for a Next.js app, the layer rules of NEXT_FRONTEND.md section 2: helpers,
+ * constants, types, enums and schemas stay pure (no app layer, Next and React as types only);
+ * services reach no UI; components reach no service; actions stay thin, without UI; hooks and
+ * providers, which run in the browser, reach no service. Type-only imports never count. Run it
+ * over the source: `depcruise src`.
+ */
+const nextApp = ({
+  source = "src",
+  tsConfig = "tsconfig.json",
+  entries = [],
+}: NextAppOptions = {}): IConfiguration => {
+  const folders = (names: string[]): string =>
+    `^${source}/(${names.join("|")})/`;
+  const value = { dependencyTypesNot: ["type-only" as const] };
+  return {
+    forbidden: [
+      ...common([
+        `^${source}/app/`,
+        `^${source}/(proxy|middleware|instrumentation(-client)?)\\.ts$`,
+        ...entries,
+      ]),
+      forbid(
+        "pure-not-to-app-layers",
+        "helpers, constants, types, enums and schemas reach no service, action, UI, hook or store.",
+        { path: folders(NEXT_PURE) },
+        { path: folders(NEXT_NOT_PURE), ...value }
+      ),
+      forbid(
+        "pure-not-to-framework",
+        "helpers, constants, types, enums and schemas stay pure: Next and React as types only.",
+        { path: folders(NEXT_PURE) },
+        { path: NEXT_FRAMEWORK, ...value }
+      ),
+      forbid(
+        "services-not-to-ui",
+        "Services know nothing about the UI.",
+        { path: folders(["services"]) },
+        { path: folders(NEXT_UI), ...value }
+      ),
+      forbid(
+        "components-not-to-services",
+        "Components take data from pages, containers or props, never from a service.",
+        { path: folders(["components"]) },
+        { path: folders(["services"]), ...value }
+      ),
+      forbid(
+        "actions-not-to-ui",
+        "Actions stay thin (validate, call a service, revalidate) and import no UI.",
+        { path: folders(["actions"]) },
+        {
+          path: folders([
+            "app",
+            "components",
+            "containers",
+            "layouts",
+            "providers",
+          ]),
+          ...value,
+        }
+      ),
+      forbid(
+        "client-not-to-services",
+        "Hooks and providers run in the browser; services run on the server only.",
+        { path: folders(["hooks", "providers"]) },
+        { path: folders(["services"]), ...value }
+      ),
+    ],
+    options: options(tsConfig, NEXT),
+  };
+};
+
 export type {
   AppOptions,
   Environment,
   LibraryLayer,
   LibraryOptions,
+  NextAppOptions,
   ReactNativeOptions,
 };
-export { app, library, NATIVE_LIBRARIES, reactNative };
+export { app, library, NATIVE_LIBRARIES, nextApp, reactNative };

@@ -5,6 +5,7 @@ import { describe, expect, test } from "vitest";
 
 import * as dependencyCruiser from "../lib/dependency-cruiser";
 import * as eslint from "../lib/eslint";
+import * as eslintNext from "../lib/eslint-next";
 import * as prettier from "../lib/prettier";
 import * as prettierApp from "../lib/prettier-app";
 import * as smokeInstall from "../lib/smoke-install";
@@ -43,6 +44,7 @@ const SURFACE: [string, object, string[]][] = [
       "typescript",
     ],
   ],
+  ["./eslint/next", eslintNext, ["nextApp"]],
   ["./prettier", prettier, ["app", "default", "library"]],
   ["./prettier/app", prettierApp, ["default"]],
   ["./vitest", vitest, ["app", "library"]],
@@ -50,7 +52,7 @@ const SURFACE: [string, object, string[]][] = [
   [
     "./dependency-cruiser",
     dependencyCruiser,
-    ["NATIVE_LIBRARIES", "app", "library", "reactNative"],
+    ["NATIVE_LIBRARIES", "app", "library", "nextApp", "reactNative"],
   ],
   ["./smoke-install", smokeInstall, ["pinnedSpecs", "smokeInstall"]],
 ];

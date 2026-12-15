@@ -12,6 +12,8 @@ const ENTRIES = {
   vitest: "./lib/vitest.ts",
   "vitest-setup": "./lib/vitest-setup.ts",
   "dependency-cruiser": "./lib/dependency-cruiser.ts",
+  // The Next.js app preset (1.4): its own entry, since it imports the optional eslint-config-next.
+  "eslint-next": "./lib/eslint-next.ts",
   // A smoke test's peers at the lockfile's versions (1.1, `handijit-smoke-install`).
   "smoke-install": "./lib/smoke-install.ts",
 };

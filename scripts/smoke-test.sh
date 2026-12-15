@@ -102,10 +102,11 @@ import { fileURLToPath } from "node:url";
 const EXPECTED = {
   "@handijitcom/config/eslint":
     "GENERATED,NATIVE_LIBRARIES,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,patterns,prettier,publicApi,react,reactNative,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
+  "@handijitcom/config/eslint/next": "nextApp",
   "@handijitcom/config/prettier": "app,default,library",
   "@handijitcom/config/prettier/app": "default",
   "@handijitcom/config/vitest": "app,library",
-  "@handijitcom/config/dependency-cruiser": "NATIVE_LIBRARIES,app,library,reactNative",
+  "@handijitcom/config/dependency-cruiser": "NATIVE_LIBRARIES,app,library,nextApp,reactNative",
 };
 for (const [name, expected] of Object.entries(EXPECTED)) {
   const actual = Object.keys(await import(name)).sort().join(",");
@@ -131,6 +132,15 @@ const extended = rnCruise({ extraNativeLibraries: ["react-native-vision-camera"]
 );
 if (!NATIVE_LIBRARIES.includes("react-native-mmkv") || !extended.to.path.includes("vision-camera")) {
   throw new Error("extraNativeLibraries does not extend NATIVE_LIBRARIES");
+}
+// The Next.js presets build from the published files and eslint-config-next (1.4).
+const { nextApp: nextLint } = await import("@handijitcom/config/eslint/next");
+const { nextApp: nextCruise } = await import("@handijitcom/config/dependency-cruiser");
+if (!nextLint({ rootDir: process.cwd() }).some(({ name }) => name === "handijit/next/pure")) {
+  throw new Error("eslint nextApp has no pure layer");
+}
+if (!nextCruise().forbidden.some(({ name }) => name === "components-not-to-services")) {
+  throw new Error("dependency-cruiser nextApp has no layer rules");
 }
 import.meta.resolve("@handijitcom/config/vitest/setup");
 for (const name of ["base", "library", "electron-node", "electron-web", "react-native"]) {

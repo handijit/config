@@ -7,6 +7,34 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-15
+
+### Added
+
+- Next.js app presets (`NEXT_FRONTEND.md` sections 2, 5 and 11).
+  - `@handijitcom/config/eslint/next` (new entry): `nextApp(options)` (and the `NextAppOptions`
+    and `NextOrderGroup` types). `eslint-config-next`'s `core-web-vitals` and `typescript`
+    configs, then `consistent-type-imports`, `eqeqeq` with `x == null`, the section 5 import
+    order and no duplicate imports on `eslint-plugin-import-x`, no relative import but
+    `./index.module.scss`, the pure layer, `console` limited to `warn` / `error` / `info` in
+    `src`, "ui first" (no raw controls or text elements, `TASARIM.md` section 13), focused-test
+    detection, opt-in type-aware promise rules (`project`), Prettier last. Every added rule is
+    an error. Options: `source`, `tests`, `project`, `typed`, `internal`, `orderGroups`,
+    `allowConsole`, `relativeImports`, `uiFirst`, `ignores`.
+  - `@handijitcom/config/dependency-cruiser`: `nextApp(options?)` (and the `NextAppOptions`
+    type): the section 2 layer rules on resolved paths (pure folders, services without UI,
+    components without services, thin actions, hooks and providers without services; type-only
+    imports never count) besides no cycles, no orphans (the route tree and `proxy`,
+    `middleware`, `instrumentation` excepted), nothing unresolvable and no unlisted package.
+- `eslint-config-next` `^16.4.0` as an optional peer; only the new entry imports it, so a
+  consumer that does not use it is unaffected.
+
+### Changed
+
+- The `eslint` peer accepts `^9.39.0 || ^10.0.0` (was `^10.14.0`): every preset passes the test
+  suite on ESLint 9.39. A Next app, whose `eslint-config-next` bundles an `eslint-plugin-import`
+  that crashes on ESLint 10 (`import/order`), can now install the package on ESLint 9.
+
 ## [1.3.0] - 2026-12-15
 
 ### Added

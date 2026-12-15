@@ -14,6 +14,7 @@ import {
   app,
   library,
   NATIVE_LIBRARIES,
+  nextApp,
   reactNative,
 } from "../lib/dependency-cruiser";
 import { packages } from "../lib/shared/react-native";
@@ -328,6 +329,61 @@ describe("dependency-cruiser reactNative preset", () => {
       "pure-not-to-react",
       "services-not-to-ui",
       "ui-not-to-services",
+    ]);
+  });
+});
+
+describe("dependency-cruiser nextApp preset", () => {
+  test("should hold the layer rules of NEXT_FRONTEND.md section 2", () => {
+    const config = nextApp();
+    expect(names(config)).toEqual([
+      "no-circular",
+      "no-orphans",
+      "not-to-unresolvable",
+      "no-non-package-json",
+      "pure-not-to-app-layers",
+      "pure-not-to-framework",
+      "services-not-to-ui",
+      "components-not-to-services",
+      "actions-not-to-ui",
+      "client-not-to-services",
+    ]);
+    expect(config.options?.exclude).toMatchObject({
+      path: expect.stringContaining("woff2?"),
+    });
+  });
+
+  test("should honour every option", () => {
+    const config = nextApp({
+      source: "app",
+      tsConfig: "tsconfig.paths.json",
+      entries: ["^app/standalone\\.ts$"],
+    });
+    const byName = new Map(rules(config).map((rule) => [rule.name, rule]));
+    expect(byName.get("components-not-to-services")).toMatchObject({
+      from: { path: "^app/(components)/" },
+      to: { path: "^app/(services)/", dependencyTypesNot: ["type-only"] },
+    });
+    expect(byName.get("no-orphans")?.from.pathNot).toEqual(
+      expect.arrayContaining([
+        "^app/app/",
+        "^app/(proxy|middleware|instrumentation(-client)?)\\.ts$",
+        "^app/standalone\\.ts$",
+      ])
+    );
+    expect(config.options?.tsConfig).toEqual({
+      fileName: "tsconfig.paths.json",
+    });
+  });
+
+  test("should catch each layer reaching what it may not, type-only imports and route files aside", () => {
+    expect(cruise(nextApp(), "next-app", "src")).toEqual([
+      "actions-not-to-ui",
+      "client-not-to-services",
+      "components-not-to-services",
+      "pure-not-to-app-layers",
+      "pure-not-to-framework",
+      "services-not-to-ui",
     ]);
   });
 });
