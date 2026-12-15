@@ -7,6 +7,21 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-15
+
+### Added
+
+- `NATIVE_LIBRARIES`, the default list of React Native capability libraries (frozen), exported by
+  `@handijitcom/config/eslint` and `@handijitcom/config/dependency-cruiser`.
+- `extraNativeLibraries` in both `reactNative` presets: added to `nativeLibraries` (the default list
+  unless given), so an app extends the list without copying it. `nativeLibraries` also takes a
+  readonly array.
+
+### Fixed
+
+- `package.json`: the `bin` path without the leading `./`, as `npm pkg fix` writes it (npm corrected
+  it at publish time and warned).
+
 ## [1.2.0] - 2026-12-15
 
 ### Added
@@ -88,7 +103,8 @@ line restarts at 1.0.0.
 - README: adopting the presets in an existing package, and the CI matrix every
   `@handijitcom` repository uses.
 
-[Unreleased]: https://github.com/handijit/config/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/handijit/config/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/handijit/config/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/handijit/config/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/handijit/config/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/handijit/config/compare/v1.0.0...v1.0.1

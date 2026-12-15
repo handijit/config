@@ -4,6 +4,7 @@ import importX from "eslint-plugin-import-x";
 import {
   INTERACTIVE,
   NATIVE_LIBRARIES,
+  nativeLibraryList,
   NOT_PURE,
   packages,
   PURE,
@@ -47,8 +48,13 @@ type ReactNativeOptions = {
   interactive?: string[];
   /** The wrappers around capability libraries and own native modules. Default `<source>/native/**`. */
   native?: string[];
-  /** The capability libraries only `native` may import; `@scope/*` names a scope. Default: the house stack's. */
-  nativeLibraries?: string[];
+  /**
+   * The capability libraries only `native` may import; `@scope/*` names a scope. Default
+   * `NATIVE_LIBRARIES`, the house stack's. Replaces the list; to add to it, use `extraNativeLibraries`.
+   */
+  nativeLibraries?: readonly string[];
+  /** Capability libraries added to `nativeLibraries` (the app's own: a camera, a payment SDK). */
+  extraNativeLibraries?: readonly string[];
   /** Keep relative imports legal. The house rule bans them, except a component's own `./styles`. */
   relativeImports?: boolean;
   /** Glob patterns to ignore besides the generated output and the native projects. */
@@ -166,10 +172,15 @@ const reactNative = ({
   ui = [`${source}/components/ui/**/*.{ts,tsx}`],
   interactive = INTERACTIVE,
   native = [`${source}/native/**/*.{ts,tsx}`],
-  nativeLibraries = NATIVE_LIBRARIES,
+  nativeLibraries: baseLibraries = NATIVE_LIBRARIES,
+  extraNativeLibraries = [],
   relativeImports = false,
   ignores: extraIgnores = [],
 }: ReactNativeOptions): Linter.Config[] => {
+  const nativeLibraries = nativeLibraryList(
+    baseLibraries,
+    extraNativeLibraries
+  );
   const relative = relativeImports ? [] : [RELATIVE];
   const files = (folders: string[]): string[] =>
     folders.map((folder) => `${source}/${folder}/**/*.{ts,tsx}`);

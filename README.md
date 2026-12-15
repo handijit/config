@@ -306,6 +306,16 @@ import { reactNative } from "@handijitcom/config/dependency-cruiser";
 export default reactNative();
 ```
 
+An app with capability libraries of its own (a camera, a payment SDK) adds them in both presets,
+keeping the default list (`NATIVE_LIBRARIES`, exported by both entries):
+
+```js
+const extraNativeLibraries = ["react-native-vision-camera", "@iyzico/*"];
+
+reactNative({ rootDir: import.meta.dirname, extraNativeLibraries }); // eslint.config.mjs
+reactNative({ extraNativeLibraries }); // .dependency-cruiser.mjs
+```
+
 What `reactNative` enforces, in ESLint and again in dependency-cruiser on resolved paths:
 
 | Files                                               | May not import                                                                                                                       |
@@ -428,19 +438,20 @@ renderer; `restrict` adds `no-restricted-imports` patterns to the same rule.
 
 `reactNative(options)`, the React Native app preset (1.2):
 
-| Option            | Type                          | Default                                                                |
-| ----------------- | ----------------------------- | ---------------------------------------------------------------------- |
-| `rootDir`         | `string`                      | (required)                                                             |
-| `project`         | `string \| string[] \| false` | `"./tsconfig.json"`                                                    |
-| `source`          | `string`                      | `"src"` (the layers are its folders)                                   |
-| `tests`           | `string[]`                    | `["tests/**/*.{ts,tsx}"]`                                              |
-| `typed`           | `string[]`                    | the source and the tests                                               |
-| `ui`              | `string[]`                    | `["<source>/components/ui/**/*.{ts,tsx}"]`                             |
-| `interactive`     | `string[]`                    | `["Pressable", "TouchableOpacity", "TextInput", "Switch", "Modal"]`    |
-| `native`          | `string[]`                    | `["<source>/native/**/*.{ts,tsx}"]`                                    |
-| `nativeLibraries` | `string[]`                    | the house stack's capability libraries; `@scope/*` names a whole scope |
-| `relativeImports` | `boolean`                     | `false` (relative imports banned but `./styles`)                       |
-| `ignores`         | `string[]`                    | `[]` (besides the generated output and `android/`, `ios/`, `vendor/`)  |
+| Option                 | Type                          | Default                                                                                                       |
+| ---------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `rootDir`              | `string`                      | (required)                                                                                                    |
+| `project`              | `string \| string[] \| false` | `"./tsconfig.json"`                                                                                           |
+| `source`               | `string`                      | `"src"` (the layers are its folders)                                                                          |
+| `tests`                | `string[]`                    | `["tests/**/*.{ts,tsx}"]`                                                                                     |
+| `typed`                | `string[]`                    | the source and the tests                                                                                      |
+| `ui`                   | `string[]`                    | `["<source>/components/ui/**/*.{ts,tsx}"]`                                                                    |
+| `interactive`          | `string[]`                    | `["Pressable", "TouchableOpacity", "TextInput", "Switch", "Modal"]`                                           |
+| `native`               | `string[]`                    | `["<source>/native/**/*.{ts,tsx}"]`                                                                           |
+| `nativeLibraries`      | `string[]`                    | `NATIVE_LIBRARIES`, the house stack's capability libraries; `@scope/*` names a whole scope; replaces the list |
+| `extraNativeLibraries` | `string[]`                    | `[]`; added to `nativeLibraries` (1.3)                                                                        |
+| `relativeImports`      | `boolean`                     | `false` (relative imports banned but `./styles`)                                                              |
+| `ignores`              | `string[]`                    | `[]` (besides the generated output and `android/`, `ios/`, `vendor/`)                                         |
 
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
@@ -449,7 +460,8 @@ Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 (`node`, `electron`, `react`, `zod`, `zodTypes`), `restrictImports(patterns)` and
 `restrictGlobals(globals)` compose a rule for a layer of a consumer's own; `GENERATED`,
 `SCRIPT_FILES` and `TYPESCRIPT_FILES` are the default globs. An `ImportPattern` may name
-`importNames` to restrict some names of a module only. Types: `AppOptions`, `ReactNativeOptions`,
+`importNames` to restrict some names of a module only. `NATIVE_LIBRARIES` (1.3) is the frozen
+default list of the React Native capability libraries. Types: `AppOptions`, `ReactNativeOptions`,
 `LibraryOptions`, `LibraryLayer`, `LayerOptions`, `Environment`, `ZodPolicy`, `ImportPattern`,
 `RestrictedGlobal`, `FilesOption`, `TypeScriptOptions`, `TypeCheckedOptions`.
 
@@ -489,7 +501,8 @@ global setup file that, when coverage is on, fails the run if `coverage.include`
 `^src/<layer>/`), `sharedForPreload` (`^src/shared/(constants|types)/`), `tsConfig`, `entries`.
 
 `reactNative(options?)` (1.2): `source` (`"src"`), `nativeLibraries` (package names, `@scope/*`
-for a scope), `tsConfig` (`"tsconfig.json"`), `entries`.
+for a scope; default `NATIVE_LIBRARIES`), `extraNativeLibraries` (1.3, added to the list),
+`tsConfig` (`"tsconfig.json"`), `entries`. `NATIVE_LIBRARIES` (1.3) is exported here as well.
 
 ### `@handijitcom/config/smoke-install` and `handijit-smoke-install` (1.1)
 

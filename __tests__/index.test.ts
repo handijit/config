@@ -29,6 +29,7 @@ const SURFACE: [string, object, string[]][] = [
       "ignores",
       "layer",
       "library",
+      "NATIVE_LIBRARIES",
       "patterns",
       "prettier",
       "publicApi",
@@ -49,7 +50,7 @@ const SURFACE: [string, object, string[]][] = [
   [
     "./dependency-cruiser",
     dependencyCruiser,
-    ["app", "library", "reactNative"],
+    ["NATIVE_LIBRARIES", "app", "library", "reactNative"],
   ],
   ["./smoke-install", smokeInstall, ["pinnedSpecs", "smokeInstall"]],
 ];

@@ -101,11 +101,11 @@ import { fileURLToPath } from "node:url";
 
 const EXPECTED = {
   "@handijitcom/config/eslint":
-    "GENERATED,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,patterns,prettier,publicApi,react,reactNative,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
+    "GENERATED,NATIVE_LIBRARIES,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,patterns,prettier,publicApi,react,reactNative,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
   "@handijitcom/config/prettier": "app,default,library",
   "@handijitcom/config/prettier/app": "default",
   "@handijitcom/config/vitest": "app,library",
-  "@handijitcom/config/dependency-cruiser": "app,library,reactNative",
+  "@handijitcom/config/dependency-cruiser": "NATIVE_LIBRARIES,app,library,reactNative",
 };
 for (const [name, expected] of Object.entries(EXPECTED)) {
   const actual = Object.keys(await import(name)).sort().join(",");
@@ -123,6 +123,14 @@ if (!rnLint({ rootDir: process.cwd() }).some(({ name }) => name === "handijit/re
 }
 if (!rnCruise().forbidden.some(({ name }) => name === "native-libraries-only-in-native")) {
   throw new Error("dependency-cruiser reactNative has no native rule");
+}
+// The default capability list is exported and extended, not copied (1.3).
+const { NATIVE_LIBRARIES } = await import("@handijitcom/config/dependency-cruiser");
+const extended = rnCruise({ extraNativeLibraries: ["react-native-vision-camera"] }).forbidden.find(
+  ({ name }) => name === "native-libraries-only-in-native"
+);
+if (!NATIVE_LIBRARIES.includes("react-native-mmkv") || !extended.to.path.includes("vision-camera")) {
+  throw new Error("extraNativeLibraries does not extend NATIVE_LIBRARIES");
 }
 import.meta.resolve("@handijitcom/config/vitest/setup");
 for (const name of ["base", "library", "electron-node", "electron-web", "react-native"]) {

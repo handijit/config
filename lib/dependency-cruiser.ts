@@ -6,6 +6,7 @@ import type {
 
 import {
   NATIVE_LIBRARIES,
+  nativeLibraryList,
   NOT_PURE,
   packages,
   PURE,
@@ -63,8 +64,13 @@ type AppOptions = {
 type ReactNativeOptions = {
   /** The source directory; the layers are its folders (REACT_NATIVE_APP.md section 3). Default `src`. */
   source?: string;
-  /** The capability libraries only `<source>/native` may import; `@scope/*` names a scope. */
-  nativeLibraries?: string[];
+  /**
+   * The capability libraries only `<source>/native` may import; `@scope/*` names a scope. Default
+   * `NATIVE_LIBRARIES`. Replaces the list; to add to it, use `extraNativeLibraries`.
+   */
+  nativeLibraries?: readonly string[];
+  /** Capability libraries added to `nativeLibraries` (the app's own: a camera, a payment SDK). */
+  extraNativeLibraries?: readonly string[];
   /**
    * The tsconfig whose paths resolve the `@/*` alias. Default `tsconfig.json`; it spells the
    * paths out, since dependency-cruiser reads them through tsconfig-paths, which does not
@@ -367,10 +373,15 @@ const REACT_AND_NATIVE =
  */
 const reactNative = ({
   source = "src",
-  nativeLibraries = NATIVE_LIBRARIES,
+  nativeLibraries: baseLibraries = NATIVE_LIBRARIES,
+  extraNativeLibraries = [],
   tsConfig = "tsconfig.json",
   entries = [],
 }: ReactNativeOptions = {}): IConfiguration => {
+  const nativeLibraries = nativeLibraryList(
+    baseLibraries,
+    extraNativeLibraries
+  );
   const folders = (names: string[]): string =>
     `^${source}/(${names.join("|")})/`;
   const libraries = packages(nativeLibraries);
@@ -440,4 +451,4 @@ export type {
   LibraryOptions,
   ReactNativeOptions,
 };
-export { app, library, reactNative };
+export { app, library, NATIVE_LIBRARIES, reactNative };

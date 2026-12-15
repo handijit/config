@@ -18,7 +18,7 @@ const INTERACTIVE = [
  * storage, permissions, push, network state, the file system. A UI library (svg, Reanimated,
  * Gesture Handler, FlashList, safe area) is fine anywhere. `@scope/*` names a whole scope.
  */
-const NATIVE_LIBRARIES = [
+const NATIVE_LIBRARIES: readonly string[] = Object.freeze([
   "react-native-mmkv",
   "react-native-nitro-modules",
   "react-native-keychain",
@@ -26,7 +26,13 @@ const NATIVE_LIBRARIES = [
   "@react-native-firebase/*",
   "@react-native-community/netinfo",
   "@dr.pogodin/react-native-fs",
-];
+]);
+
+/** The capability libraries a preset forbids outside `native`: its list plus the app's extras. */
+const nativeLibraryList = (
+  base: readonly string[],
+  extra: readonly string[]
+): readonly string[] => [...new Set([...base, ...extra])];
 
 /** The directories under the source that stay pure: no React, no React Native, no app layers. */
 const PURE = ["helpers", "constants", "types", "enums", "schemas"];
@@ -47,11 +53,19 @@ const escape = (text: string): string =>
  * A regular-expression group matching any of the package names; a name `@scope/*` matches every
  * package of the scope. The caller adds what may follow (a subpath, the end).
  */
-const packages = (names: string[]): string =>
+const packages = (names: readonly string[]): string =>
   `(${names
     .map((name) =>
       name.endsWith("/*") ? `${escape(name.slice(0, -1))}[^/]+` : escape(name)
     )
     .join("|")})`;
 
-export { INTERACTIVE, NATIVE_LIBRARIES, NOT_PURE, packages, PURE, UI };
+export {
+  INTERACTIVE,
+  NATIVE_LIBRARIES,
+  nativeLibraryList,
+  NOT_PURE,
+  packages,
+  PURE,
+  UI,
+};

@@ -25,6 +25,7 @@ import type { LibraryLayer, LibraryOptions } from "./eslint/library";
 import { patterns, restrictGlobals, restrictImports } from "./eslint/patterns";
 import type { ImportPattern, RestrictedGlobal } from "./eslint/patterns";
 import reactNative from "./eslint/react-native";
+import { NATIVE_LIBRARIES } from "./shared/react-native";
 import type { ReactNativeOptions } from "./eslint/react-native";
 
 export {
@@ -33,6 +34,7 @@ export {
   ignores,
   layer,
   library,
+  NATIVE_LIBRARIES,
   patterns,
   prettier,
   publicApi,

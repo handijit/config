@@ -10,7 +10,13 @@ import type {
 } from "dependency-cruiser";
 import { afterAll, describe, expect, test } from "vitest";
 
-import { app, library, reactNative } from "../lib/dependency-cruiser";
+import {
+  app,
+  library,
+  NATIVE_LIBRARIES,
+  reactNative,
+} from "../lib/dependency-cruiser";
+import { packages } from "../lib/shared/react-native";
 import { fixture } from "./helpers/lint.helper";
 
 const DEPCRUISE = fileURLToPath(
@@ -286,6 +292,31 @@ describe("dependency-cruiser reactNative preset", () => {
     expect(config.options?.tsConfig).toEqual({
       fileName: "tsconfig.paths.json",
     });
+  });
+
+  test("should add extraNativeLibraries to the exported default list", () => {
+    const target = (config: IConfiguration): string | undefined =>
+      rules(config).find(
+        ({ name }) => name === "native-libraries-only-in-native"
+      )?.to.path as string | undefined;
+    const list = (names: readonly string[]): string => {
+      const group = packages(names);
+      return `(^|/)node_modules/${group}/|^${group}(/|$)`;
+    };
+    expect(target(reactNative())).toBe(list(NATIVE_LIBRARIES));
+    expect(
+      target(
+        reactNative({ extraNativeLibraries: ["react-native-vision-camera"] })
+      )
+    ).toBe(list([...NATIVE_LIBRARIES, "react-native-vision-camera"]));
+    expect(
+      target(
+        reactNative({
+          nativeLibraries: ["react-native-mmkv"],
+          extraNativeLibraries: ["@iyzico/*", "react-native-mmkv"],
+        })
+      )
+    ).toBe(list(["react-native-mmkv", "@iyzico/*"]));
   });
 
   test("should catch each layer reaching what it may not", () => {

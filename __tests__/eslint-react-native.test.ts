@@ -1,6 +1,7 @@
 import prettierConfig from "eslint-config-prettier/flat";
 import { describe, expect, test } from "vitest";
 
+import { NATIVE_LIBRARIES } from "../lib/eslint";
 import reactNative from "../lib/eslint/react-native";
 import { packages } from "../lib/shared/react-native";
 import { fixture, lintText, named } from "./helpers/lint.helper";
@@ -121,6 +122,71 @@ describe("reactNative preset", () => {
     ]) {
       expect(regex.test(name)).toBe(false);
     }
+  });
+});
+
+describe("reactNative preset, native libraries", () => {
+  const libraryRegex = (
+    configs: ReturnType<typeof reactNative>
+  ): string | undefined => {
+    const rule = named(configs, "handijit/react-native/source").rules?.[
+      "no-restricted-imports"
+    ] as [string, { patterns: { regex?: string; message: string }[] }];
+    return rule[1].patterns.find(({ message }) =>
+      message.startsWith("Capability libraries")
+    )?.regex;
+  };
+
+  test("should export the default list, frozen", () => {
+    expect(NATIVE_LIBRARIES).toContain("react-native-mmkv");
+    expect(Object.isFrozen(NATIVE_LIBRARIES)).toBe(true);
+    expect(libraryRegex(reactNative({ rootDir: CWD }))).toBe(
+      `^${packages(NATIVE_LIBRARIES)}(/|$)`
+    );
+  });
+
+  test("should add extraNativeLibraries to the default or to a given list", () => {
+    expect(
+      libraryRegex(
+        reactNative({
+          rootDir: CWD,
+          extraNativeLibraries: [
+            "react-native-vision-camera",
+            "react-native-mmkv",
+          ],
+        })
+      )
+    ).toBe(
+      `^${packages([...NATIVE_LIBRARIES, "react-native-vision-camera"])}(/|$)`
+    );
+    expect(
+      libraryRegex(
+        reactNative({
+          rootDir: CWD,
+          nativeLibraries: [],
+          extraNativeLibraries: ["@iyzico/*"],
+        })
+      )
+    ).toBe(`^${packages(["@iyzico/*"])}(/|$)`);
+  });
+
+  test("should reject an extra library outside src/native", async () => {
+    const configs = reactNative({
+      rootDir: CWD,
+      project: false,
+      extraNativeLibraries: ["react-native-vision-camera"],
+    });
+    const code = lines(
+      'import { Camera } from "react-native-vision-camera";',
+      "",
+      "export const camera = (): unknown => Camera;"
+    );
+    expect(
+      await lintText(configs, CWD, "src/screens/Scan/index.tsx", code)
+    ).toEqual(IMPORTS);
+    expect(
+      await lintText(configs, CWD, "src/native/camera.native.ts", code)
+    ).toEqual([]);
   });
 });
 
