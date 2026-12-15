@@ -10,7 +10,7 @@ import type {
 } from "dependency-cruiser";
 import { afterAll, describe, expect, test } from "vitest";
 
-import { app, library } from "../lib/dependency-cruiser";
+import { app, library, reactNative } from "../lib/dependency-cruiser";
 import { fixture } from "./helpers/lint.helper";
 
 const DEPCRUISE = fileURLToPath(
@@ -239,6 +239,64 @@ describe("dependency-cruiser app preset", () => {
       "preload-only-shared-constants-and-types",
       "renderer-not-to-main-or-preload",
       "shared-not-to-node",
+    ]);
+  });
+});
+
+describe("dependency-cruiser reactNative preset", () => {
+  test("should hold the layer rules of REACT_NATIVE_APP.md section 3 and resolve like Metro", () => {
+    const config = reactNative();
+    expect(names(config)).toEqual([
+      "no-circular",
+      "no-orphans",
+      "not-to-unresolvable",
+      "no-non-package-json",
+      "pure-not-to-react",
+      "pure-not-to-app-layers",
+      "services-not-to-ui",
+      "ui-not-to-services",
+      "native-libraries-only-in-native",
+      "not-to-node",
+      "not-to-deep-react-native",
+    ]);
+    expect(config.options?.enhancedResolveOptions).toMatchObject({
+      conditionNames: ["react-native", "import", "require", "default", "types"],
+    });
+    expect(config.options?.enhancedResolveOptions?.extensions?.[0]).toBe(
+      ".ios.ts"
+    );
+  });
+
+  test("should honour every option", () => {
+    const config = reactNative({
+      source: "app",
+      nativeLibraries: [],
+      tsConfig: "tsconfig.paths.json",
+      entries: ["^app/index\\.ts$"],
+    });
+    expect(names(config)).not.toContain("native-libraries-only-in-native");
+    const byName = new Map(rules(config).map((rule) => [rule.name, rule]));
+    expect(byName.get("services-not-to-ui")).toMatchObject({
+      from: { path: "^app/(services)/" },
+      to: { path: "^app/(app|navigation|screens|components)/" },
+    });
+    expect(byName.get("no-orphans")?.from.pathNot).toContain(
+      "^app/index\\.ts$"
+    );
+    expect(config.options?.tsConfig).toEqual({
+      fileName: "tsconfig.paths.json",
+    });
+  });
+
+  test("should catch each layer reaching what it may not", () => {
+    expect(cruise(reactNative(), "cruise-react-native", "src")).toEqual([
+      "native-libraries-only-in-native",
+      "not-to-deep-react-native",
+      "not-to-node",
+      "pure-not-to-app-layers",
+      "pure-not-to-react",
+      "services-not-to-ui",
+      "ui-not-to-services",
     ]);
   });
 });

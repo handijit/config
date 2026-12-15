@@ -1,4 +1,4 @@
-// `@handijitcom/config/eslint`: the two presets and the building blocks they are made of. No logic
+// `@handijitcom/config/eslint`: the three presets and the building blocks they are made of. No logic
 // here; this list is the entry's public contract.
 import app from "./eslint/app";
 import type { AppOptions } from "./eslint/app";
@@ -24,6 +24,8 @@ import library from "./eslint/library";
 import type { LibraryLayer, LibraryOptions } from "./eslint/library";
 import { patterns, restrictGlobals, restrictImports } from "./eslint/patterns";
 import type { ImportPattern, RestrictedGlobal } from "./eslint/patterns";
+import reactNative from "./eslint/react-native";
+import type { ReactNativeOptions } from "./eslint/react-native";
 
 export {
   app,
@@ -35,6 +37,7 @@ export {
   prettier,
   publicApi,
   react,
+  reactNative,
   restrictGlobals,
   restrictImports,
   SCRIPT_FILES,
@@ -52,6 +55,7 @@ export type {
   LayerOptions,
   LibraryLayer,
   LibraryOptions,
+  ReactNativeOptions,
   RestrictedGlobal,
   TypeCheckedOptions,
   TypeScriptOptions,

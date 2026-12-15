@@ -7,7 +7,8 @@
 The tooling configuration Han Dijit's `@handijitcom/*` packages and Electron desktop programs
 share, in one package: ESLint (flat config), Prettier, TypeScript base configs, Vitest presets
 and dependency-cruiser rules, each as a **library** preset (an npm package) and an **app**
-preset (an Electron program with main, preload and renderer).
+preset (an Electron program with main, preload and renderer), plus **React Native** presets
+for a bare RN app (1.2).
 
 > Ported from `@handijit/config` 1.0.1, which is deprecated with the rest of the `@handijit`
 > scope. See [Migrating from `@handijit/config`](#migrating-from-handijitconfig).
@@ -31,6 +32,7 @@ preset (an Electron program with main, preload and renderer).
 - [Installation](#installation)
 - [A library (an `@handijitcom/*` package)](#a-library-an-handijitcom-package)
 - [An app (an Electron desktop program)](#an-app-an-electron-desktop-program)
+- [A React Native app (bare, Hermes)](#a-react-native-app-bare-hermes)
 - [What the rules enforce, and why](#what-the-rules-enforce-and-why)
 - [API](#api)
 - [Adopting it in an existing package](#adopting-it-in-an-existing-package)
@@ -252,6 +254,77 @@ export default app();
 A Next.js site keeps `eslint-config-next` (`NEXT_FRONTEND.md` section 11) and takes only the
 app Prettier style and, if it wants them, the dependency-cruiser and Vitest helpers from here.
 
+## A React Native app (bare, Hermes)
+
+The layout of `REACT_NATIVE_APP.md` section 3: `src/` with `components/ui`, `screens`,
+`services`, `queries`, `store`, `hooks`, `native`, `helpers`, `constants`, `types`, `enums`,
+`schemas`, and unit tests in `tests/`, with the alias `@/*`. Tests run on Jest with
+`@react-native/jest-preset`, so this package ships no Jest preset; its Vitest presets do not
+apply to an RN app. The presets need no React Native package of their own and add no peer.
+
+`eslint.config.mjs`:
+
+```js
+import { reactNative } from "@handijitcom/config/eslint";
+
+export default reactNative({ rootDir: import.meta.dirname });
+```
+
+`package.json` (Prettier's app style is the web's and the desktop's):
+
+```json
+{
+  "prettier": "@handijitcom/config/prettier/app",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "architecture": "depcruise src --config .dependency-cruiser.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
+```
+
+`tsconfig.json`. The preset declares `@/*` with `${configDir}`; the app spells it out again
+because dependency-cruiser reads paths through `tsconfig-paths`, which does not understand
+`${configDir}`. Babel's `module-resolver` declares the same alias for Metro. The preset has no
+ambient types: React Native's globals come with its import, and the tests add Jest's:
+
+```json
+{
+  "extends": "@handijitcom/config/tsconfig/react-native.json",
+  "compilerOptions": {
+    "types": ["jest"],
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+`.dependency-cruiser.mjs`:
+
+```js
+import { reactNative } from "@handijitcom/config/dependency-cruiser";
+
+export default reactNative();
+```
+
+What `reactNative` enforces, in ESLint and again in dependency-cruiser on resolved paths:
+
+| Files                                               | May not import                                                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| every file of `src`                                 | Node; `react-native/*` deep paths; relative paths but `./styles`                                                                     |
+| everything but the UI layer (`src/components/ui`)   | `Pressable`, `TouchableOpacity`, `TextInput`, `Switch`, `Modal` from `react-native`                                                  |
+| everything but `src/native`                         | capability libraries (MMKV, Nitro, Keychain, permissions, Firebase, NetInfo, file system); `NativeModules`, `TurboModuleRegistry`    |
+| `helpers`, `constants`, `types`, `enums`, `schemas` | React and React Native (types only), `app`, `navigation`, `screens`, `components`, `services`, `queries`, `store`, `hooks`, `native` |
+| `services`                                          | `app`, `navigation`, `screens`, `components`                                                                                         |
+| `components` (the UI layer included), `screens`     | `services`                                                                                                                           |
+
+Plus: `window`, `document` and `Buffer` are rejected in `src`; `no-console`; the Rules of Hooks
+and the React Compiler's checks in `src`; focused tests rejected; the import order of section 6:
+packages, then `react-native` and the libraries named after it, then `@/components` and
+`@/screens`, `@/hooks`, `@/services` and `@/queries`, `@/store`, `@/types`, `@/enums` and
+`@/schemas`, the rest of `@/*` (helpers, constants, theme, native...), and `./styles` last,
+each group set off by a blank line. dependency-cruiser resolves like Metro: the `react-native`
+condition, `.ios`, `.android` and `.native` files, and asset extensions left out.
+
 ## What the rules enforce, and why
 
 **Every TypeScript file** (`typescript`): ESLint's and typescript-eslint's recommended rules;
@@ -353,13 +426,30 @@ renderer; `restrict` adds `no-restricted-imports` patterns to the same rule.
 | `relativeImports` | `boolean`                     | `false` (relative imports banned)                 |
 | `ignores`         | `string[]`                    | `[]`                                              |
 
+`reactNative(options)`, the React Native app preset (1.2):
+
+| Option            | Type                          | Default                                                                |
+| ----------------- | ----------------------------- | ---------------------------------------------------------------------- |
+| `rootDir`         | `string`                      | (required)                                                             |
+| `project`         | `string \| string[] \| false` | `"./tsconfig.json"`                                                    |
+| `source`          | `string`                      | `"src"` (the layers are its folders)                                   |
+| `tests`           | `string[]`                    | `["tests/**/*.{ts,tsx}"]`                                              |
+| `typed`           | `string[]`                    | the source and the tests                                               |
+| `ui`              | `string[]`                    | `["<source>/components/ui/**/*.{ts,tsx}"]`                             |
+| `interactive`     | `string[]`                    | `["Pressable", "TouchableOpacity", "TextInput", "Switch", "Modal"]`    |
+| `native`          | `string[]`                    | `["<source>/native/**/*.{ts,tsx}"]`                                    |
+| `nativeLibraries` | `string[]`                    | the house stack's capability libraries; `@scope/*` names a whole scope |
+| `relativeImports` | `boolean`                     | `false` (relative imports banned but `./styles`)                       |
+| `ignores`         | `string[]`                    | `[]` (besides the generated output and `android/`, `ios/`, `vendor/`)  |
+
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
 `publicApi({ files? })`, `react({ files? })`, `tests({ files? })`, `scripts({ files? })`,
 `prettier()` (goes last), `layer({ name, files, environment, zod, restrict? })`; `patterns`
 (`node`, `electron`, `react`, `zod`, `zodTypes`), `restrictImports(patterns)` and
 `restrictGlobals(globals)` compose a rule for a layer of a consumer's own; `GENERATED`,
-`SCRIPT_FILES` and `TYPESCRIPT_FILES` are the default globs. Types: `AppOptions`,
+`SCRIPT_FILES` and `TYPESCRIPT_FILES` are the default globs. An `ImportPattern` may name
+`importNames` to restrict some names of a module only. Types: `AppOptions`, `ReactNativeOptions`,
 `LibraryOptions`, `LibraryLayer`, `LayerOptions`, `Environment`, `ZodPolicy`, `ImportPattern`,
 `RestrictedGlobal`, `FilesOption`, `TypeScriptOptions`, `TypeCheckedOptions`.
 
@@ -370,7 +460,8 @@ exports; `./prettier/app` exports the app style as its default, so `package.json
 
 ### `@handijitcom/config/tsconfig/*.json`
 
-`base.json`, `library.json`, `electron-node.json`, `electron-web.json`. Paths inside them use
+`base.json`, `library.json`, `electron-node.json`, `electron-web.json`, `react-native.json`
+(1.2). Paths inside them use
 `${configDir}`, so they resolve against the extending tsconfig's directory.
 
 ### `@handijitcom/config/vitest`
@@ -396,6 +487,9 @@ global setup file that, when coverage is on, fails the run if `coverage.include`
 
 `app(options?)`: `main`, `preload`, `renderer`, `shared` (regular expressions, default
 `^src/<layer>/`), `sharedForPreload` (`^src/shared/(constants|types)/`), `tsConfig`, `entries`.
+
+`reactNative(options?)` (1.2): `source` (`"src"`), `nativeLibraries` (package names, `@scope/*`
+for a scope), `tsConfig` (`"tsconfig.json"`), `entries`.
 
 ### `@handijitcom/config/smoke-install` and `handijit-smoke-install` (1.1)
 
@@ -528,9 +622,10 @@ npm install
 npm run verify   # lint, architecture, typecheck, tests (100 % coverage), build, package lint, smoke test
 ```
 
-- `lib/` is the source: `eslint/` (globs, blocks, patterns, layers, the two presets) behind the
+- `lib/` is the source: `eslint/` (globs, blocks, patterns, layers, the three presets) behind the
   `eslint.ts` barrel, `prettier.ts`, `vitest.ts`, `vitest-setup.ts`, `vitest-coverage.ts` (the
-  coverage guard, built next to `vitest.mjs` but not an entry), `dependency-cruiser.ts`.
+  coverage guard, built next to `vitest.mjs` but not an entry), `dependency-cruiser.ts`, and
+  `shared/react-native.ts`, the RN layer model both RN presets read.
   `tsconfig/` ships as written.
 - The repository lints, formats, cruises and tests itself with its own presets, loaded from the
   source (through `jiti` where a tool reads plain JavaScript).

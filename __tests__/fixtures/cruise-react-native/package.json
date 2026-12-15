@@ -1,0 +1,8 @@
+{
+  "name": "fixture-cruise-react-native",
+  "private": true,
+  "dependencies": {
+    "react-native": "0.0.0",
+    "react-native-mmkv": "0.0.0"
+  }
+}

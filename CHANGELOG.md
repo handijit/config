@@ -7,6 +7,28 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+### Added
+
+- React Native presets for a bare RN app (`REACT_NATIVE_APP.md` sections 3, 6 and 17), built on
+  typescript-eslint and the plugins the package already depends on; no new dependency or peer.
+  - `@handijitcom/config/eslint`: `reactNative(options)` (and the `ReactNativeOptions` type).
+    The layer rules (helpers, constants, types, enums and schemas pure; services without UI;
+    components and screens without services), no deep `react-native/*` import, the raw
+    interactive components (`Pressable`, `TouchableOpacity`, `TextInput`, `Switch`, `Modal`)
+    only in the UI layer (`ui`, default `src/components/ui/**`), capability libraries and
+    `NativeModules` / `TurboModuleRegistry` only in `src/native`, no Node and no DOM globals,
+    the `@/*` alias instead of relative imports (a component's own `./styles` excepted), the RN
+    import order, the Rules of Hooks, `no-console`, focused-test detection, Prettier last.
+  - `@handijitcom/config/dependency-cruiser`: `reactNative(options?)` (and the
+    `ReactNativeOptions` type), the same layer rules on resolved paths, resolving like Metro
+    (the `react-native` condition, `.ios` / `.android` / `.native` files, asset extensions).
+  - `@handijitcom/config/tsconfig/react-native.json`: strict with `noUncheckedIndexedAccess`
+    (from the base), ES2023 without the DOM or Node types, `customConditions: ["react-native"]`,
+    the `@/*` alias, `src` and `tests`.
+- `ImportPattern` takes an optional `importNames`, to restrict some names of a module only.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added
@@ -66,6 +88,8 @@ line restarts at 1.0.0.
 - README: adopting the presets in an existing package, and the CI matrix every
   `@handijitcom` repository uses.
 
-[Unreleased]: https://github.com/handijit/config/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/handijit/config/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/handijit/config/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/handijit/config/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/handijit/config/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/handijit/config/releases/tag/v1.0.0

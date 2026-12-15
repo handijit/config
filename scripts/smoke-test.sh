@@ -101,11 +101,11 @@ import { fileURLToPath } from "node:url";
 
 const EXPECTED = {
   "@handijitcom/config/eslint":
-    "GENERATED,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,patterns,prettier,publicApi,react,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
+    "GENERATED,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,patterns,prettier,publicApi,react,reactNative,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
   "@handijitcom/config/prettier": "app,default,library",
   "@handijitcom/config/prettier/app": "default",
   "@handijitcom/config/vitest": "app,library",
-  "@handijitcom/config/dependency-cruiser": "app,library",
+  "@handijitcom/config/dependency-cruiser": "app,library,reactNative",
 };
 for (const [name, expected] of Object.entries(EXPECTED)) {
   const actual = Object.keys(await import(name)).sort().join(",");
@@ -115,8 +115,17 @@ const { default: app } = await import("@handijitcom/config/prettier/app");
 if (app.singleQuote !== true || app.printWidth !== 100) {
   throw new Error("prettier/app is not the app style");
 }
+// The React Native presets build from the published files alone (1.2).
+const { reactNative: rnLint } = await import("@handijitcom/config/eslint");
+const { reactNative: rnCruise } = await import("@handijitcom/config/dependency-cruiser");
+if (!rnLint({ rootDir: process.cwd() }).some(({ name }) => name === "handijit/react-native/ui")) {
+  throw new Error("eslint reactNative has no UI layer");
+}
+if (!rnCruise().forbidden.some(({ name }) => name === "native-libraries-only-in-native")) {
+  throw new Error("dependency-cruiser reactNative has no native rule");
+}
 import.meta.resolve("@handijitcom/config/vitest/setup");
-for (const name of ["base", "library", "electron-node", "electron-web"]) {
+for (const name of ["base", "library", "electron-node", "electron-web", "react-native"]) {
   const url = import.meta.resolve(`@handijitcom/config/tsconfig/${name}.json`);
   JSON.parse(readFileSync(fileURLToPath(url), "utf8"));
 }

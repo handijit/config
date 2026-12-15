@@ -57,12 +57,13 @@ const libs = (options: ts.CompilerOptions): string[] =>
   (options.lib ?? []).toSorted();
 
 describe("tsconfig presets", () => {
-  test("should ship exactly the four documented presets", () => {
+  test("should ship exactly the five documented presets", () => {
     expect(readdirSync(PRESETS).toSorted()).toEqual([
       "base.json",
       "electron-node.json",
       "electron-web.json",
       "library.json",
+      "react-native.json",
     ]);
   });
 
@@ -191,5 +192,33 @@ describe("electron-node.json and electron-web.json", () => {
     for (const project of ["tsconfig.node.json", "tsconfig.web.json"]) {
       expect(typecheck(join(dir, project))).toEqual({ status: 0, output: "" });
     }
+  });
+});
+
+describe("react-native.json", () => {
+  const dir = fixture("tsconfig-react-native");
+
+  test("should be strict, without the DOM or Node, resolving the react-native condition and @/*", () => {
+    const { options, fileNames, errors } = parse(join(dir, "tsconfig.json"));
+    expect(errors).toEqual([]);
+    expect(libs(options)).toEqual(["lib.es2023.d.ts"]);
+    expect(options.types).toEqual([]);
+    expect(options.strict).toBe(true);
+    expect(options.noUncheckedIndexedAccess).toBe(true);
+    expect(options.noEmit).toBe(true);
+    expect(options.customConditions).toEqual(["react-native"]);
+    expect(options.paths).toEqual({ "@/*": [join(dir, "src/*")] });
+    expect(fileNames.toSorted()).toEqual([
+      join(dir, "src/constants/limits.constants.ts"),
+      join(dir, "src/helpers/pick.helper.ts"),
+      join(dir, "tests/pick.spec-input.ts"),
+    ]);
+  });
+
+  test("should type-check with TypeScript 7, the alias included", () => {
+    expect(typecheck(join(dir, "tsconfig.json"))).toEqual({
+      status: 0,
+      output: "",
+    });
   });
 });

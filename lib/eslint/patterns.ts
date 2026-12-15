@@ -8,6 +8,8 @@ type ImportPattern = {
   group?: string[];
   /** A regular expression matched against the whole specifier. Exclusive with `group`. */
   regex?: string;
+  /** Restricts only these names of the module, not the whole import. */
+  importNames?: string[];
   /** What the developer reads when the import is rejected. */
   message: string;
   /** Lets `import type` through: such an import leaves no trace in the output. */

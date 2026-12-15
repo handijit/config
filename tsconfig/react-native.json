@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "Han Dijit React Native app (bare, Hermes)",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "customConditions": ["react-native"],
+    "paths": {
+      "@/*": ["${configDir}/src/*"]
+    }
+  },
+  "include": ["${configDir}/src", "${configDir}/tests"],
+  "exclude": [
+    "${configDir}/node_modules",
+    "${configDir}/android",
+    "${configDir}/ios",
+    "${configDir}/vendor"
+  ]
+}

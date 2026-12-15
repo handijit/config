@@ -33,6 +33,7 @@ const SURFACE: [string, object, string[]][] = [
       "prettier",
       "publicApi",
       "react",
+      "reactNative",
       "restrictGlobals",
       "restrictImports",
       "scripts",
@@ -45,7 +46,11 @@ const SURFACE: [string, object, string[]][] = [
   ["./prettier/app", prettierApp, ["default"]],
   ["./vitest", vitest, ["app", "library"]],
   ["./vitest/setup", vitestSetup, []],
-  ["./dependency-cruiser", dependencyCruiser, ["app", "library"]],
+  [
+    "./dependency-cruiser",
+    dependencyCruiser,
+    ["app", "library", "reactNative"],
+  ],
   ["./smoke-install", smokeInstall, ["pinnedSpecs", "smokeInstall"]],
 ];
 

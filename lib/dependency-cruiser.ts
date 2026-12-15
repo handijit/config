@@ -4,6 +4,14 @@ import type {
   IRegularForbiddenRuleType,
 } from "dependency-cruiser";
 
+import {
+  NATIVE_LIBRARIES,
+  NOT_PURE,
+  packages,
+  PURE,
+  UI,
+} from "./shared/react-native";
+
 /** Where a layer's code runs; the same model as the ESLint layers. */
 type Environment = "shared" | "main" | "preload" | "renderer";
 
@@ -45,6 +53,22 @@ type AppOptions = {
    * The tsconfig whose paths resolve every alias (@main, @, @shared). Default `tsconfig.json`:
    * the app's root one, which spells the paths out, since dependency-cruiser reads them
    * through tsconfig-paths, which does not understand `${configDir}`.
+   */
+  tsConfig?: string;
+  /** Paths (regular expressions) that may stand alone. */
+  entries?: string[];
+};
+
+/** Options of the `reactNative` preset. */
+type ReactNativeOptions = {
+  /** The source directory; the layers are its folders (REACT_NATIVE_APP.md section 3). Default `src`. */
+  source?: string;
+  /** The capability libraries only `<source>/native` may import; `@scope/*` names a scope. */
+  nativeLibraries?: string[];
+  /**
+   * The tsconfig whose paths resolve the `@/*` alias. Default `tsconfig.json`; it spells the
+   * paths out, since dependency-cruiser reads them through tsconfig-paths, which does not
+   * understand `${configDir}`.
    */
   tsConfig?: string;
   /** Paths (regular expressions) that may stand alone. */
@@ -122,17 +146,45 @@ const common = (entries: string[]): IRegularForbiddenRuleType[] => [
   ),
 ];
 
+const EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".mjs", ".js", ".json"];
+
+/** How Node and the bundlers of the web and Electron resolve. */
+const NODE = {
+  exclude: "\\.(css|scss|svg|png|json)$",
+  conditionNames: ["import", "require", "node", "default", "types"],
+  extensions: EXTENSIONS,
+};
+
+/**
+ * How Metro resolves: the `react-native` condition first, platform files (`.ios.tsx`,
+ * `.android.tsx`, `.native.tsx`) before the plain one, and the assets `require` takes.
+ */
+const METRO = {
+  exclude: "\\.(css|scss|svg|png|jpe?g|gif|webp|ttf|otf|mp3|mp4|lottie|json)$",
+  conditionNames: ["react-native", "import", "require", "default", "types"],
+  extensions: [
+    ...[".ios", ".android", ".native"].flatMap((platform) => [
+      `${platform}.ts`,
+      `${platform}.tsx`,
+    ]),
+    ...EXTENSIONS,
+  ],
+};
+
 /** The resolution settings: TypeScript paths, `exports` maps, type-only imports marked. */
-const options = (tsConfig: string): ICruiseOptions => ({
+const options = (
+  tsConfig: string,
+  { exclude, conditionNames, extensions } = NODE
+): ICruiseOptions => ({
   doNotFollow: { path: "node_modules" },
-  exclude: { path: "\\.(css|scss|svg|png|json)$" },
+  exclude: { path: exclude },
   moduleSystems: ["es6", "cjs"],
   tsPreCompilationDeps: "specify",
   tsConfig: { fileName: tsConfig },
   enhancedResolveOptions: {
     exportsFields: ["exports"],
-    conditionNames: ["import", "require", "node", "default", "types"],
-    extensions: [".ts", ".tsx", ".mts", ".cts", ".mjs", ".js", ".json"],
+    conditionNames,
+    extensions,
     mainFields: ["module", "main", "types", "typings"],
   },
   skipAnalysisNotInRules: true,
@@ -301,5 +353,91 @@ const app = ({
   options: options(tsConfig),
 });
 
-export type { AppOptions, Environment, LibraryLayer, LibraryOptions };
-export { app, library };
+// No quantifier inside a repeated group: dependency-cruiser refuses an unsafe regular expression.
+const REACT_AND_NATIVE =
+  "(^|/)node_modules/(react|react-native|react-native-[^/]+|@react-native/[^/]+|@react-native-[^/]+/[^/]+)/|" +
+  "^(react|react-native|react-native-[^/]+)(/|$)|^(@react-native/|@react-native-[^/]+/)";
+
+/**
+ * The preset for a bare React Native app, the layer rules of REACT_NATIVE_APP.md section 3:
+ * helpers, constants, types, enums and schemas stay pure (React and React Native as types only,
+ * no other layer); services reach no UI; components and screens reach no service; capability
+ * libraries only from `src/native`; no Node; no deep `react-native/*` import. Resolution follows
+ * Metro: the `react-native` condition and platform files. Run it over `src`.
+ */
+const reactNative = ({
+  source = "src",
+  nativeLibraries = NATIVE_LIBRARIES,
+  tsConfig = "tsconfig.json",
+  entries = [],
+}: ReactNativeOptions = {}): IConfiguration => {
+  const folders = (names: string[]): string =>
+    `^${source}/(${names.join("|")})/`;
+  const libraries = packages(nativeLibraries);
+  return {
+    forbidden: [
+      ...common(entries),
+      forbid(
+        "pure-not-to-react",
+        "helpers, constants, types, enums and schemas stay pure: React and React Native as types only.",
+        { path: folders(PURE) },
+        { path: REACT_AND_NATIVE, dependencyTypesNot: ["type-only"] }
+      ),
+      forbid(
+        "pure-not-to-app-layers",
+        "helpers, constants, types, enums and schemas reach no other layer of the app.",
+        { path: folders(PURE) },
+        { path: folders(NOT_PURE) }
+      ),
+      forbid(
+        "services-not-to-ui",
+        "Services render nothing; the UI calls them through query hooks.",
+        { path: folders(["services"]) },
+        { path: folders(UI) }
+      ),
+      forbid(
+        "ui-not-to-services",
+        "Components and screens take data from query hooks and props, never from a service.",
+        { path: folders(["components", "screens"]) },
+        { path: folders(["services"]) }
+      ),
+      ...(nativeLibraries.length === 0
+        ? []
+        : [
+            forbid(
+              "native-libraries-only-in-native",
+              "Capability libraries are used only through their wrapper in src/native.",
+              { path: `^${source}/`, pathNot: folders(["native"]) },
+              {
+                path: `(^|/)node_modules/${libraries}/|^${libraries}(/|$)`,
+                dependencyTypesNot: ["type-only"],
+              }
+            ),
+          ]),
+      forbid(
+        "not-to-node",
+        "React Native has no Node.",
+        { path: `^${source}/` },
+        { dependencyTypes: ["core"] }
+      ),
+      forbid(
+        "not-to-deep-react-native",
+        "Only react-native's root is public; a deep import into Libraries or src is a type error since 0.87.",
+        { path: `^${source}/` },
+        {
+          path: "(^|/)node_modules/react-native/(Libraries|src)/|^react-native/(Libraries|src)/",
+        }
+      ),
+    ],
+    options: options(tsConfig, METRO),
+  };
+};
+
+export type {
+  AppOptions,
+  Environment,
+  LibraryLayer,
+  LibraryOptions,
+  ReactNativeOptions,
+};
+export { app, library, reactNative };
