@@ -101,7 +101,7 @@ import { fileURLToPath } from "node:url";
 
 const EXPECTED = {
   "@handijitcom/config/eslint":
-    "GENERATED,NATIVE_LIBRARIES,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,patterns,prettier,publicApi,react,reactNative,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
+    "GENERATED,NATIVE_LIBRARIES,SCRIPT_FILES,TYPESCRIPT_FILES,app,ignores,layer,library,liveRegions,patterns,prettier,publicApi,react,reactNative,restrictGlobals,restrictImports,scripts,tests,typeChecked,typescript",
   "@handijitcom/config/eslint/next": "nextApp",
   "@handijitcom/config/prettier": "app,default,library",
   "@handijitcom/config/prettier/app": "default",

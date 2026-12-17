@@ -21,6 +21,7 @@ import { GENERATED, SCRIPT_FILES, TYPESCRIPT_FILES } from "./eslint/globs";
 import { layer } from "./eslint/layers";
 import type { Environment, LayerOptions, ZodPolicy } from "./eslint/layers";
 import library from "./eslint/library";
+import { liveRegions } from "./eslint/live-regions";
 import type { LibraryLayer, LibraryOptions } from "./eslint/library";
 import { patterns, restrictGlobals, restrictImports } from "./eslint/patterns";
 import type { ImportPattern, RestrictedGlobal } from "./eslint/patterns";
@@ -34,6 +35,7 @@ export {
   ignores,
   layer,
   library,
+  liveRegions,
   NATIVE_LIBRARIES,
   patterns,
   prettier,

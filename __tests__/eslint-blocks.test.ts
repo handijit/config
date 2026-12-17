@@ -131,6 +131,15 @@ describe("react", () => {
       "src/**/*.tsx",
     ]);
   });
+
+  test("should add the live-region rule to the same files", () => {
+    const [, config] = react({ files: ["src/**/*.tsx"] });
+    expect(config).toMatchObject({
+      name: "handijit/live-regions",
+      files: ["src/**/*.tsx"],
+      rules: { "handijit/no-alert-in-live-region": "error" },
+    });
+  });
 });
 
 describe("tests", () => {

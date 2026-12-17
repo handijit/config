@@ -7,6 +7,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 import { GENERATED, SCRIPT_FILES, TYPESCRIPT_FILES } from "./globs";
+import { liveRegions } from "./live-regions";
 
 /** The files a building block applies to. */
 type FilesOption = {
@@ -93,7 +94,10 @@ const publicApi = ({
     rules: { "@typescript-eslint/explicit-module-boundary-types": "error" },
   });
 
-/** The Rules of Hooks and the React Compiler's checks, from `eslint-plugin-react-hooks`. */
+/**
+ * The Rules of Hooks and the React Compiler's checks, from `eslint-plugin-react-hooks`, and no
+ * UI kit `Alert` inside another assertive live region (`liveRegions`).
+ */
 const react = ({ files = ["**/*.tsx"] }: FilesOption = {}): Linter.Config[] => {
   const recommended = reactHooks.configs.flat.recommended;
   return [
@@ -103,6 +107,7 @@ const react = ({ files = ["**/*.tsx"] }: FilesOption = {}): Linter.Config[] => {
       plugins: recommended.plugins,
       rules: recommended.rules,
     },
+    ...liveRegions({ files }),
   ];
 };
 

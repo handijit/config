@@ -482,6 +482,17 @@ shared: Node and external, then `electron`, then `@main`, then `@shared`, alphab
 renderer: the web order of `NEXT_FRONTEND.md` with `@shared` after the page's own code and the
 stylesheet last); the Rules of Hooks and the React Compiler's checks in the renderer.
 
+**No double announcement** (1.5; `liveRegions`, part of `react` and of the Next, React Native
+and app presets): the `handijit/no-alert-in-live-region` rule rejects an element with
+`role="alert"` or `aria-live="assertive"` (in React Native also `accessibilityRole="alert"` and
+`accessibilityLiveRegion="assertive"`) whose direct child is the `Alert` of `@handijitcom/ui` or
+`@handijitcom/ui-native`, imported under any name or through a namespace, also behind
+`cond && <Alert />`, a ternary or a fragment. The Alert announces itself (danger and warning
+with `role="alert"`), so the wrapper makes a screen reader read the message twice: drop the
+wrapper's live region and pick the Alert's tone. It is a rule of the package's own plugin
+(`handijit`), not a `no-restricted-syntax` selector, so an app's own `no-restricted-syntax` list
+neither replaces it nor is replaced by it. Its option `modules` replaces the module list.
+
 **Tests**: `it.only`, `describe.only` and `test.only` are rejected, since a focused test silently
 skips the rest of the suite.
 
@@ -582,7 +593,8 @@ Types: `NextAppOptions`, `NextOrderGroup`.
 
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
-`publicApi({ files? })`, `react({ files? })`, `tests({ files? })`, `scripts({ files? })`,
+`publicApi({ files? })`, `react({ files? })`, `liveRegions({ files? })` (1.5),
+`tests({ files? })`, `scripts({ files? })`,
 `prettier()` (goes last), `layer({ name, files, environment, zod, restrict? })`; `patterns`
 (`node`, `electron`, `react`, `zod`, `zodTypes`), `restrictImports(patterns)` and
 `restrictGlobals(globals)` compose a rule for a layer of a consumer's own; `GENERATED`,

@@ -7,6 +7,23 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-17
+
+### Added
+
+- `handijit/no-alert-in-live-region`, the package's first own ESLint rule (plugin `handijit`, no
+  new dependency): an element with `role="alert"` or `aria-live="assertive"` (React Native:
+  `accessibilityRole="alert"`, `accessibilityLiveRegion="assertive"`) whose direct child is the
+  `Alert` of `@handijitcom/ui` or `@handijitcom/ui-native` is an error, since the Alert announces
+  itself and a screen reader would read the message twice. Direct children seen through
+  `cond && <Alert />`, a ternary and a fragment; aliased and namespace imports count, type-only
+  imports do not. Option `modules`.
+- `liveRegions({ files? })`, the building block that turns the rule on, exported by
+  `@handijitcom/config/eslint`. `react()` includes it, so the library (with `react`), app
+  (renderer) and React Native presets apply it; `nextApp` applies it to `src/**/*.tsx`. A rule of
+  its own rather than a `no-restricted-syntax` selector, so it never overrides an app's own
+  `no-restricted-syntax` list, nor is overridden by it.
+
 ## [1.4.0] - 2026-12-15
 
 ### Added
@@ -131,7 +148,9 @@ line restarts at 1.0.0.
 - README: adopting the presets in an existing package, and the CI matrix every
   `@handijitcom` repository uses.
 
-[Unreleased]: https://github.com/handijit/config/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/handijit/config/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/handijit/config/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/handijit/config/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/handijit/config/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/handijit/config/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/handijit/config/compare/v1.0.1...v1.1.0

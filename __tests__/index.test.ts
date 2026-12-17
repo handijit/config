@@ -30,6 +30,7 @@ const SURFACE: [string, object, string[]][] = [
       "ignores",
       "layer",
       "library",
+      "liveRegions",
       "NATIVE_LIBRARIES",
       "patterns",
       "prettier",

@@ -6,6 +6,7 @@ import importX from "eslint-plugin-import-x";
 import { NEXT_NOT_PURE, NEXT_PURE } from "../shared/next";
 import { ignores, prettier, tests } from "./blocks";
 import { TYPESCRIPT_FILES } from "./globs";
+import { liveRegions } from "./live-regions";
 import { restrictImports } from "./patterns";
 import type { ImportPattern } from "./patterns";
 
@@ -141,8 +142,9 @@ const webOrder = (
  * core-web-vitals and typescript configs, then the house rules: type-only imports, `x == null`,
  * the section 5 import order and no duplicate imports (eslint-plugin-import-x, which runs on
  * ESLint 9 and 10), aliases instead of relative imports, the pure layer, no `console.log`,
- * `@handijitcom/ui` before raw elements, focused-test detection, and Prettier last. Every rule
- * it adds is an error, never a warning, so `eslint --max-warnings 0` reads the same either way.
+ * `@handijitcom/ui` before raw elements, no `Alert` inside another `role="alert"`, focused-test
+ * detection, and Prettier last. Every rule it adds is an error, never a warning, so
+ * `eslint --max-warnings 0` reads the same either way.
  */
 const nextApp = ({
   rootDir,
@@ -223,6 +225,8 @@ const nextApp = ({
           },
         ]
       : []),
+    // Not a no-restricted-syntax selector: an app's own list would replace it, or it the app's.
+    ...liveRegions({ files: [`${source}/**/*.tsx`] }),
     ...typeChecked,
     ...tests({ files: testFiles }),
     ...prettier(),
