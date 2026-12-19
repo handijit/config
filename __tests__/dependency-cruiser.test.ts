@@ -193,7 +193,7 @@ describe("dependency-cruiser app preset", () => {
     const house = HOUSE_PRELOAD();
     for (const path of [
       "@handijitcom/electron/preload",
-      "@handijitcom/subscription/preload",
+      "@handijitcom/license/preload",
       "node_modules/@handijitcom/electron/build/preload.mjs",
       "../node_modules/@handijitcom/electron/build/preload.cjs",
     ]) {
