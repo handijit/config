@@ -7,6 +7,14 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-22
+
+### Added
+
+- `handijit/button-has-type`: a `<button>`, `<Button>` or `<WriteButton>` without a `type` is an error in
+  a library's React files and an app's renderer. It would submit the form around it. The building
+  block is `buttonTypes`; the Next and React Native presets do not carry it.
+
 ## [1.5.0] - 2026-12-17
 
 ### Added

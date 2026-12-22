@@ -4,6 +4,7 @@ import importX from "eslint-plugin-import-x";
 import {
   ignores,
   prettier,
+  buttonTypes,
   react,
   scripts,
   tests,
@@ -169,6 +170,7 @@ const app = ({
       ? []
       : typeChecked({ files: typed, project, rootDir })),
     ...react({ files: renderer }),
+    ...buttonTypes({ files: renderer }),
     ...tests({ files: testFiles }),
     layer({
       name: "handijit/layer/main",

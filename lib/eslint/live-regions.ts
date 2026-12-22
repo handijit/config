@@ -1,5 +1,7 @@
 import type { ESLint, Linter, Rule } from "eslint";
 
+import buttonHasType from "./button-types";
+
 /**
  * The modules whose `Alert` announces itself: `@handijitcom/ui`'s carries `role="alert"` in the
  * danger and warning tones, `@handijitcom/ui-native`'s is a live region in every tone.
@@ -190,7 +192,10 @@ const noAlertInLiveRegion: Rule.RuleModule = {
 /** The package's own ESLint rules, as a plugin named `handijit`. One object, so configs share it. */
 const plugin: ESLint.Plugin = {
   meta: { name: "@handijitcom/config" },
-  rules: { "no-alert-in-live-region": noAlertInLiveRegion },
+  rules: {
+    "button-has-type": buttonHasType,
+    "no-alert-in-live-region": noAlertInLiveRegion,
+  },
 };
 
 /**

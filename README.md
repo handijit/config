@@ -493,6 +493,12 @@ wrapper's live region and pick the Alert's tone. It is a rule of the package's o
 (`handijit`), not a `no-restricted-syntax` selector, so an app's own `no-restricted-syntax` list
 neither replaces it nor is replaced by it. Its option `modules` replaces the module list.
 
+**A button says its type** (1.6; `buttonTypes`, part of the library preset's `react` files and of the
+app preset's renderer): the `handijit/button-has-type` rule rejects a `<button>`, `<Button>` or
+`<WriteButton>` without a `type`. HTML's default is `submit`, so a button in a form that only opens
+or picks something would save the form too. A `Button` with an `href` is a link; a spread does not
+count. The Next preset does not carry it; a web app adds `...buttonTypes({ files })`.
+
 **Tests**: `it.only`, `describe.only` and `test.only` are rejected, since a focused test silently
 skips the rest of the suite.
 
@@ -593,7 +599,7 @@ Types: `NextAppOptions`, `NextOrderGroup`.
 
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
-`publicApi({ files? })`, `react({ files? })`, `liveRegions({ files? })` (1.5),
+`publicApi({ files? })`, `react({ files? })`, `liveRegions({ files? })` (1.5), `buttonTypes({ files? })` (1.6),
 `tests({ files? })`, `scripts({ files? })`,
 `prettier()` (goes last), `layer({ name, files, environment, zod, restrict? })`; `patterns`
 (`node`, `electron`, `react`, `zod`, `zodTypes`), `restrictImports(patterns)` and

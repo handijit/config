@@ -3,6 +3,7 @@
 import app from "./eslint/app";
 import type { AppOptions } from "./eslint/app";
 import {
+  buttonTypes,
   ignores,
   prettier,
   publicApi,
@@ -31,6 +32,7 @@ import type { ReactNativeOptions } from "./eslint/react-native";
 
 export {
   app,
+  buttonTypes,
   GENERATED,
   ignores,
   layer,

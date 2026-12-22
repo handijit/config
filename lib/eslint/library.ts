@@ -4,6 +4,7 @@ import {
   ignores,
   prettier,
   publicApi,
+  buttonTypes,
   react,
   scripts,
   tests,
@@ -99,7 +100,9 @@ const library = ({
   ...typescript({ rootDir }),
   ...(project === false ? [] : typeChecked({ files: typed, project, rootDir })),
   ...publicApi({ files: [`${source}/**/*.{ts,tsx}`] }),
-  ...(reactFiles === false ? [] : react({ files: reactFiles })),
+  ...(reactFiles === false
+    ? []
+    : [...react({ files: reactFiles }), ...buttonTypes({ files: reactFiles })]),
   ...tests({ files: testFiles }),
   ...Object.entries(layers).map(([name, options]) =>
     layer({

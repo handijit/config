@@ -7,7 +7,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 import { GENERATED, SCRIPT_FILES, TYPESCRIPT_FILES } from "./globs";
-import { liveRegions } from "./live-regions";
+import { liveRegions, plugin } from "./live-regions";
 
 /** The files a building block applies to. */
 type FilesOption = {
@@ -111,6 +111,21 @@ const react = ({ files = ["**/*.tsx"] }: FilesOption = {}): Linter.Config[] => {
   ];
 };
 
+/**
+ * Every button says its `type` (`handijit/button-has-type`), for a web surface's files: HTML's
+ * default submits the form around it. React Native has no forms.
+ */
+const buttonTypes = ({
+  files = ["**/*.tsx"],
+}: FilesOption = {}): Linter.Config[] => [
+  {
+    name: "handijit/button-types",
+    files,
+    plugins: { handijit: plugin },
+    rules: { "handijit/button-has-type": "error" },
+  },
+];
+
 /** A focused test (`it.only`) committed by mistake silently skips the rest of the suite. */
 const tests = ({
   files = ["__tests__/**/*.{ts,tsx}"],
@@ -145,6 +160,7 @@ const prettier = (): Linter.Config[] => [prettierConfig];
 
 export type { FilesOption, TypeCheckedOptions, TypeScriptOptions };
 export {
+  buttonTypes,
   ignores,
   prettier,
   publicApi,
