@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { app, library } from "../lib/vitest";
 
@@ -11,14 +11,14 @@ const COVERAGE_GUARD = fileURLToPath(
   new URL("../lib/vitest-coverage.ts", import.meta.url)
 );
 
-const projects = (tests: string): unknown[] => [
+const projects = (tests: string, left: string[] = []): unknown[] => [
   {
     extends: true,
     test: {
       name: "node",
       environment: "node",
       include: [`${tests}/**/*.test.ts`],
-      exclude: [`${tests}/**/*.dom.test.ts`],
+      exclude: [`${tests}/**/*.dom.test.ts`, ...left],
     },
   },
   {
@@ -42,7 +42,7 @@ describe("vitest library preset", () => {
   test("should run node and jsdom projects with 100 % coverage by default", () => {
     expect(library()).toEqual({
       test: {
-        projects: projects("__tests__"),
+        projects: projects("__tests__", ["__tests__/**/*volume.test.ts"]),
         ...RESET,
         setupFiles: [SETUP],
         globalSetup: [COVERAGE_GUARD],
@@ -68,7 +68,7 @@ describe("vitest library preset", () => {
       })
     ).toEqual({
       test: {
-        projects: projects("test"),
+        projects: projects("test", ["test/**/*volume.test.ts"]),
         ...RESET,
         setupFiles: [SETUP, "./vitest.setup.ts"],
         globalSetup: [COVERAGE_GUARD],
@@ -86,6 +86,15 @@ describe("vitest library preset", () => {
     expect(library({ source: "src" }).test?.coverage).toMatchObject({
       exclude: ["src/index.ts", "src/types/**"],
     });
+  });
+
+  test("sentinel: a volume test is a test only with VOLUME=1", () => {
+    vi.stubEnv("VOLUME", "1");
+    expect(library().test?.projects).toEqual(projects("__tests__"));
+    vi.stubEnv("VOLUME", "0");
+    expect(library().test?.projects).toEqual(
+      projects("__tests__", ["__tests__/**/*volume.test.ts"])
+    );
   });
 });
 

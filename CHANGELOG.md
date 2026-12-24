@@ -7,6 +7,17 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-24
+
+### Fixed
+
+- `library()` of `@handijitcom/config/vitest` leaves `*volume.test.ts` out of a run without `VOLUME=1`. A volume
+  test asked for by name was skipped and the run passed; it now fails with "No test files found".
+
+### Upgrading
+
+- A test that always runs must not be named `*volume.test.ts`: rename it, or it leaves the run.
+
 ## [1.6.0] - 2026-12-22
 
 ### Added

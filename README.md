@@ -625,7 +625,7 @@ exports; `./prettier/app` exports the app style as its default, so `package.json
 
 `library(options?)`: `source` (`"lib"`), `tests` (`"__tests__"`), `barrels` (files without
 behaviour, left out of coverage; default `<source>/index.ts` and `<source>/types/**`),
-`setupFiles` (run after the house one).
+`setupFiles` (run after the house one). `*volume.test.ts` files run with `VOLUME=1` only.
 
 `app(options)`: `thresholds` and `rootDir` (required), `tests` (`"tests/unit"`), `coverage`
 (default the pure-logic layers: shared, main's services, the renderer's hooks, helpers and

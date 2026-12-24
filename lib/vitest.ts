@@ -55,13 +55,22 @@ type AppOptions = {
 };
 
 /**
+ * The volume tests (`*volume.test.ts`: a hundred thousand records, minutes) run only with
+ * `VOLUME=1`. Without it they are no tests at all, so one asked for by name fails with "no test
+ * files found" and never passes by being skipped.
+ */
+const volumeTests = (tests: string): string[] =>
+  process.env["VOLUME"] === "1" ? [] : [`${tests}/**/*volume.test.ts`];
+
+/**
  * What every suite shares: tests in node, `*.dom.test.*` in jsdom; mocks, stubbed globals and
  * environment variables reset between tests, so no test sees another's leftovers; and a run
  * with coverage fails when the coverage include matches no file.
  */
 const common = (
   tests: string,
-  setupFiles: string[]
+  setupFiles: string[],
+  left: string[] = []
 ): NonNullable<ViteUserConfig["test"]> => ({
   projects: [
     {
@@ -70,7 +79,7 @@ const common = (
         name: "node",
         environment: "node",
         include: [`${tests}/**/*.test.ts`],
-        exclude: [`${tests}/**/*.dom.test.ts`],
+        exclude: [`${tests}/**/*.dom.test.ts`, ...left],
       },
     },
     {
@@ -92,7 +101,7 @@ const common = (
 
 /**
  * The preset for an `@handijitcom/*` npm package: every line of the source covered, apart from
- * barrels and type-only files. Combine with the package's own settings through `mergeConfig`.
+ * barrels and type-only files; its volume tests run with `VOLUME=1` only. Combine with the package's own settings through `mergeConfig`.
  */
 const library = ({
   source = "lib",
@@ -101,7 +110,7 @@ const library = ({
   setupFiles = [],
 }: LibraryOptions = {}): ViteUserConfig => ({
   test: {
-    ...common(tests, setupFiles),
+    ...common(tests, setupFiles, volumeTests(tests)),
     coverage: {
       provider: "v8",
       include: [`${source}/**/*.{ts,tsx}`],
