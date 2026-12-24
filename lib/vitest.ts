@@ -55,12 +55,12 @@ type AppOptions = {
 };
 
 /**
- * The volume tests (`*volume.test.ts`: a hundred thousand records, minutes) run only with
+ * The volume tests (`volume.test.ts`: a hundred thousand records, minutes) run only with
  * `VOLUME=1`. Without it they are no tests at all, so one asked for by name fails with "no test
  * files found" and never passes by being skipped.
  */
 const volumeTests = (tests: string): string[] =>
-  process.env["VOLUME"] === "1" ? [] : [`${tests}/**/*volume.test.ts`];
+  process.env["VOLUME"] === "1" ? [] : [`${tests}/**/volume.test.ts`];
 
 /**
  * What every suite shares: tests in node, `*.dom.test.*` in jsdom; mocks, stubbed globals and

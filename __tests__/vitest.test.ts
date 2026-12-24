@@ -42,7 +42,7 @@ describe("vitest library preset", () => {
   test("should run node and jsdom projects with 100 % coverage by default", () => {
     expect(library()).toEqual({
       test: {
-        projects: projects("__tests__", ["__tests__/**/*volume.test.ts"]),
+        projects: projects("__tests__", ["__tests__/**/volume.test.ts"]),
         ...RESET,
         setupFiles: [SETUP],
         globalSetup: [COVERAGE_GUARD],
@@ -68,7 +68,7 @@ describe("vitest library preset", () => {
       })
     ).toEqual({
       test: {
-        projects: projects("test", ["test/**/*volume.test.ts"]),
+        projects: projects("test", ["test/**/volume.test.ts"]),
         ...RESET,
         setupFiles: [SETUP, "./vitest.setup.ts"],
         globalSetup: [COVERAGE_GUARD],
@@ -93,7 +93,7 @@ describe("vitest library preset", () => {
     expect(library().test?.projects).toEqual(projects("__tests__"));
     vi.stubEnv("VOLUME", "0");
     expect(library().test?.projects).toEqual(
-      projects("__tests__", ["__tests__/**/*volume.test.ts"])
+      projects("__tests__", ["__tests__/**/volume.test.ts"])
     );
   });
 });
