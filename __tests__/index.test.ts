@@ -34,6 +34,7 @@ const SURFACE: [string, object, string[]][] = [
       "liveRegions",
       "NATIVE_LIBRARIES",
       "patterns",
+      "plannerStatistics",
       "prettier",
       "publicApi",
       "react",

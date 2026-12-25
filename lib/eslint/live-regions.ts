@@ -1,6 +1,7 @@
 import type { ESLint, Linter, Rule } from "eslint";
 
 import buttonHasType from "./button-types";
+import noPlannerStatistics from "./planner-statistics";
 
 /**
  * The modules whose `Alert` announces itself: `@handijitcom/ui`'s carries `role="alert"` in the
@@ -195,6 +196,7 @@ const plugin: ESLint.Plugin = {
   rules: {
     "button-has-type": buttonHasType,
     "no-alert-in-live-region": noAlertInLiveRegion,
+    "no-planner-statistics": noPlannerStatistics,
   },
 };
 

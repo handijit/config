@@ -5,6 +5,7 @@ import type { AppOptions } from "./eslint/app";
 import {
   buttonTypes,
   ignores,
+  plannerStatistics,
   prettier,
   publicApi,
   react,
@@ -40,6 +41,7 @@ export {
   liveRegions,
   NATIVE_LIBRARIES,
   patterns,
+  plannerStatistics,
   prettier,
   publicApi,
   react,

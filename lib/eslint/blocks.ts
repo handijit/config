@@ -126,6 +126,21 @@ const buttonTypes = ({
   },
 ];
 
+/**
+ * No `ANALYZE` and no `PRAGMA optimize` (`handijit/no-planner-statistics`): SQLite plans in the
+ * code and in the tests as it does in a program, without statistics.
+ */
+const plannerStatistics = ({
+  files = TYPESCRIPT_FILES,
+}: FilesOption = {}): Linter.Config[] => [
+  {
+    name: "handijit/planner-statistics",
+    files,
+    plugins: { handijit: plugin },
+    rules: { "handijit/no-planner-statistics": "error" },
+  },
+];
+
 /** A focused test (`it.only`) committed by mistake silently skips the rest of the suite. */
 const tests = ({
   files = ["__tests__/**/*.{ts,tsx}"],
@@ -162,6 +177,7 @@ export type { FilesOption, TypeCheckedOptions, TypeScriptOptions };
 export {
   buttonTypes,
   ignores,
+  plannerStatistics,
   prettier,
   publicApi,
   react,

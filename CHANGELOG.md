@@ -7,6 +7,19 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-25
+
+### Added
+
+- `handijit/no-planner-statistics`: `ANALYZE` or `PRAGMA optimize` in a string is an error in a library's source
+  and tests and in an app. No program collects SQLite's statistics, so a volume test measured with them passes
+  on plans its users never get. The building block is `plannerStatistics`.
+
+### Upgrading
+
+- A test that needs a file with statistics in it (a copy that must leave them out) turns the rule off for its own
+  file in `eslint.config.*`.
+
 ## [1.6.1] - 2026-12-24
 
 ### Fixed

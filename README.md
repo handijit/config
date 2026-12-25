@@ -499,6 +499,11 @@ app preset's renderer): the `handijit/button-has-type` rule rejects a `<button>`
 or picks something would save the form too. A `Button` with an `href` is a link; a spread does not
 count. The Next preset does not carry it; a web app adds `...buttonTypes({ files })`.
 
+**No planner statistics** (1.7; `plannerStatistics`, part of the library preset's source and tests and
+of the app preset): the `handijit/no-planner-statistics` rule rejects `ANALYZE` and `PRAGMA optimize`
+in a string. No program collects SQLite's statistics, so a volume test that does measures plans its
+users never get. A query finds its index without them.
+
 **Tests**: `it.only`, `describe.only` and `test.only` are rejected, since a focused test silently
 skips the rest of the suite.
 
@@ -600,7 +605,7 @@ Types: `NextAppOptions`, `NextOrderGroup`.
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
 `publicApi({ files? })`, `react({ files? })`, `liveRegions({ files? })` (1.5), `buttonTypes({ files? })` (1.6),
-`tests({ files? })`, `scripts({ files? })`,
+`plannerStatistics({ files? })` (1.7), `tests({ files? })`, `scripts({ files? })`,
 `prettier()` (goes last), `layer({ name, files, environment, zod, restrict? })`; `patterns`
 (`node`, `electron`, `react`, `zod`, `zodTypes`), `restrictImports(patterns)` and
 `restrictGlobals(globals)` compose a rule for a layer of a consumer's own; `GENERATED`,
