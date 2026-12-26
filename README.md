@@ -499,6 +499,22 @@ app preset's renderer): the `handijit/button-has-type` rule rejects a `<button>`
 or picks something would save the form too. A `Button` with an `href` is a link; a spread does not
 count. The Next preset does not carry it; a web app adds `...buttonTypes({ files })`.
 
+**A press waits for its work** (1.8; `pressedWork`, part of the library preset's `react` files and of the
+app preset's renderer): the `handijit/no-dropped-press` rule rejects a handler that throws its promise
+away (`onClick={() => void save()}`). The button neither says it is at work nor refuses a second press.
+Answer the promise (`() => save()`) to a component that waits for it, or give the same element or action
+`isLoading`; an `isLoading` nearby does not count. The rule reads the syntax tree: `onClick`, `onSelect`,
+`onPrint`, `onExport`, `onRowActivate`, `onOpen`, `onSave`, `onSubmit` and the like, as an attribute or in an action's object, also
+through a handler written apart (`const pay = (): void => void save()`) and the file's functions it calls.
+A `.finally(…)` after the work lifts what the press put up, so it passes. The action of a notice (`toast.success(text, { action })`) is left alone: the notice closes at the press.
+A button meant to be pressed again and again says so on its line, with the reason:
+
+```ts
+// eslint-disable-next-line handijit/no-dropped-press -- each press adds one more
+```
+
+Without a reason after `--` the comment itself is an error.
+
 **No planner statistics** (1.7; `plannerStatistics`, part of the library preset's source and tests and
 of the app preset): the `handijit/no-planner-statistics` rule rejects `ANALYZE` and `PRAGMA optimize`
 in a string. No program collects SQLite's statistics, so a volume test that does measures plans its
@@ -605,7 +621,7 @@ Types: `NextAppOptions`, `NextOrderGroup`.
 Building blocks, for a configuration of a different shape: `ignores(extra?)`,
 `typescript({ rootDir, files? })`, `typeChecked({ files, project, rootDir })`,
 `publicApi({ files? })`, `react({ files? })`, `liveRegions({ files? })` (1.5), `buttonTypes({ files? })` (1.6),
-`plannerStatistics({ files? })` (1.7), `tests({ files? })`, `scripts({ files? })`,
+`plannerStatistics({ files? })` (1.7), `pressedWork({ files? })` (1.8), `tests({ files? })`, `scripts({ files? })`,
 `prettier()` (goes last), `layer({ name, files, environment, zod, restrict? })`; `patterns`
 (`node`, `electron`, `react`, `zod`, `zodTypes`), `restrictImports(patterns)` and
 `restrictGlobals(globals)` compose a rule for a layer of a consumer's own; `GENERATED`,

@@ -1,6 +1,7 @@
 import type { ESLint, Linter, Rule } from "eslint";
 
 import buttonHasType from "./button-types";
+import noDroppedPress from "./dropped-presses";
 import noPlannerStatistics from "./planner-statistics";
 
 /**
@@ -196,6 +197,7 @@ const plugin: ESLint.Plugin = {
   rules: {
     "button-has-type": buttonHasType,
     "no-alert-in-live-region": noAlertInLiveRegion,
+    "no-dropped-press": noDroppedPress,
     "no-planner-statistics": noPlannerStatistics,
   },
 };

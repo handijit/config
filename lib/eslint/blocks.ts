@@ -127,6 +127,21 @@ const buttonTypes = ({
 ];
 
 /**
+ * No press throws its promise away (`handijit/no-dropped-press`): `onClick={() => void save()}` hides
+ * the work from the button, which neither says it is at work nor refuses a second press.
+ */
+const pressedWork = ({
+  files = ["**/*.tsx"],
+}: FilesOption = {}): Linter.Config[] => [
+  {
+    name: "handijit/pressed-work",
+    files,
+    plugins: { handijit: plugin },
+    rules: { "handijit/no-dropped-press": "error" },
+  },
+];
+
+/**
  * No `ANALYZE` and no `PRAGMA optimize` (`handijit/no-planner-statistics`): SQLite plans in the
  * code and in the tests as it does in a program, without statistics.
  */
@@ -178,6 +193,7 @@ export {
   buttonTypes,
   ignores,
   plannerStatistics,
+  pressedWork,
   prettier,
   publicApi,
   react,

@@ -3,6 +3,7 @@ import type { Linter } from "eslint";
 import {
   ignores,
   plannerStatistics,
+  pressedWork,
   prettier,
   publicApi,
   buttonTypes,
@@ -103,7 +104,11 @@ const library = ({
   ...publicApi({ files: [`${source}/**/*.{ts,tsx}`] }),
   ...(reactFiles === false
     ? []
-    : [...react({ files: reactFiles }), ...buttonTypes({ files: reactFiles })]),
+    : [
+        ...react({ files: reactFiles }),
+        ...buttonTypes({ files: reactFiles }),
+        ...pressedWork({ files: reactFiles }),
+      ]),
   ...plannerStatistics({ files: [`${source}/**/*.{ts,tsx}`, ...testFiles] }),
   ...tests({ files: testFiles }),
   ...Object.entries(layers).map(([name, options]) =>

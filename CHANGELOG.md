@@ -7,6 +7,22 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-26
+
+### Added
+
+- `handijit/no-dropped-press`: a press handler that throws its promise away (`onClick={() => void save()}`) is an
+  error in a library's React files and an app's renderer. The button would neither say it is at work nor refuse a
+  second press. It finds `onSelect`, `onPrint`, `onExport`, `onRowActivate` and the like too, and a handler written apart. An `isLoading`
+  on the same element or action, app-kit's `useWorking().start`, a `.finally(…)` after the work and a notice's action
+  pass. The building block is `pressedWork`; the Next and React Native presets do not carry it.
+
+### Upgrading
+
+- Answer the promise to a component that waits for it (`@handijitcom/app-kit` 8.25.2), or give the button `isLoading`.
+  Where it is meant so, `// eslint-disable-next-line handijit/no-dropped-press -- the reason`; the reason is required.
+  A test that searches the source text for dropped presses can go.
+
 ## [1.7.0] - 2026-12-25
 
 ### Added
