@@ -7,6 +7,19 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-27
+
+### Changed
+
+- `handijit/form-waits-for-its-reads` looks at app-kit's `NewRecordPage` and `Wizard` as well as `WriteFormDialog`. For a
+  wizard a read in a step's own `reads` counts too, and `isWrite={false}` lifts the rule only when no step writes. The
+  message names the form.
+
+### Upgrading
+
+- Needs `@handijitcom/app-kit` 8.27. A read a step is drawn or validated from goes into that step's `reads`, the others
+  into the wizard's.
+
 ## [1.9.0] - 2026-12-27
 
 ### Added

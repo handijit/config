@@ -516,13 +516,13 @@ A button meant to be pressed again and again says so on its line, with the reaso
 Without a reason after `--` the comment itself is an error.
 
 **A form waits for what it reads** (1.9; `formReads`, part of the library preset's `react` files and of the
-app preset's renderer): in a component that draws app-kit's `WriteFormDialog`, the
-`handijit/form-waits-for-its-reads` rule asks for every `useLoad` in the dialog's `reads`
-(`reads={[plan, accounts]}`, app-kit 8.26). `useLoad` keeps the last value on the screen while the next
+app preset's renderer): in a component that draws app-kit's `WriteFormDialog`, `NewRecordPage` or
+`Wizard` (the last two 1.10), the `handijit/form-waits-for-its-reads` rule asks for every `useLoad` in the form's `reads`
+(`reads={[plan, accounts]}`, app-kit 8.27) or in those of a wizard's step. `useLoad` keeps the last value on the screen while the next
 is on its way, so a form saved in between writes the last choice's data, and one whose read failed
 writes what never arrived. The list may be a variable of its own (`const reads = [plan]`) or come in a
-spread; with two dialogs one of them is enough. Keep the answer whole: a read taken apart
-(`const { data } = useLoad(…)`) cannot be given. A dialog with `isWrite={false}` is left alone, and
+spread; with two forms one of them is enough. Keep the answer whole: a read taken apart
+(`const { data } = useLoad(…)`) cannot be given. A form with `isWrite={false}` is left alone (a wizard, when no step of it writes), and
 so are the reads of another component or hook. A read the form writes nothing from says so on its line:
 
 ```ts

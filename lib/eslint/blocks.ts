@@ -143,7 +143,7 @@ const pressedWork = ({
 
 /**
  * A form waits for what it reads (`handijit/form-waits-for-its-reads`): every `useLoad` of a
- * component that draws app-kit's `WriteFormDialog` stands in the dialog's `reads`.
+ * component that draws app-kit's `WriteFormDialog`, `NewRecordPage` or `Wizard` stands in its `reads`.
  */
 const formReads = ({
   files = ["**/*.tsx"],

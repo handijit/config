@@ -57,6 +57,23 @@ tester.run("form-waits-for-its-reads", formWaitsForItsReads, {
       "const plan = useLoad(read, []);",
       "isNew ? <WriteFormDialog /> : <WriteFormDialog reads={[plan]} />"
     ),
+    // The other forms, and a wizard's steps: written in place, apart, or one by one.
+    component(
+      "const plan = useLoad(read, []);",
+      "<NewRecordPage reads={[plan]} />"
+    ),
+    component(
+      "const plan = useLoad(read, []); const car = useLoad(read, []);",
+      "<Wizard reads={[plan]} steps={[{ id: 'car', reads: [car] }, { id: 'end' }]} />"
+    ),
+    component(
+      "const car = useLoad(read, []); const first = { id: 'car', reads: [car] }; const steps = useMemo(() => [first], []);",
+      "<Wizard steps={steps} />"
+    ),
+    component(
+      "const files = useLoad(read, []);",
+      "<Wizard isWrite={false} steps={[{ id: 'file' }]} />"
+    ),
     // It writes nothing.
     component(
       "const forms = useLoad(read, []);",
@@ -69,6 +86,34 @@ tester.run("form-waits-for-its-reads", formWaitsForItsReads, {
     "const plan = useLoad(read, []); const dialog = <WriteFormDialog />;",
   ],
   invalid: [
+    {
+      code: component(
+        "const cars = useLoad(read, [kind]);",
+        "<NewRecordPage onSave={() => save(cars.data)} />"
+      ),
+      errors: [
+        {
+          message: /`reads` of the component's `NewRecordPage`/u as never,
+          line: 1,
+        },
+      ],
+    },
+    {
+      // Only what a step names as `reads` counts, not what it draws.
+      code: component(
+        "const cars = useLoad(read, [kind]);\nconst fee = useLoad(read, []);",
+        "<Wizard steps={[{ id: 'car', reads: [fee], render: () => cars.data }]} />"
+      ),
+      errors: [unread(1)],
+    },
+    {
+      // The finish writes nothing, a step does.
+      code: component(
+        "const cars = useLoad(read, []);",
+        "<Wizard isWrite={false} steps={[{ id: 'car', isWrite: true }]} />"
+      ),
+      errors: [unread()],
+    },
     {
       code: component(
         "const plan = useLoad(read, [id]);",
