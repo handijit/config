@@ -35,6 +35,7 @@ const SURFACE: [string, object, string[]][] = [
       "NATIVE_LIBRARIES",
       "patterns",
       "plannerStatistics",
+      "formReads",
       "pressedWork",
       "prettier",
       "publicApi",

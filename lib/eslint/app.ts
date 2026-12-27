@@ -4,6 +4,7 @@ import importX from "eslint-plugin-import-x";
 import {
   ignores,
   plannerStatistics,
+  formReads,
   pressedWork,
   prettier,
   buttonTypes,
@@ -174,6 +175,7 @@ const app = ({
     ...react({ files: renderer }),
     ...buttonTypes({ files: renderer }),
     ...pressedWork({ files: renderer }),
+    ...formReads({ files: renderer }),
     ...plannerStatistics(),
     ...tests({ files: testFiles }),
     layer({

@@ -2,6 +2,7 @@ import type { ESLint, Linter, Rule } from "eslint";
 
 import buttonHasType from "./button-types";
 import noDroppedPress from "./dropped-presses";
+import formWaitsForItsReads from "./form-reads";
 import noPlannerStatistics from "./planner-statistics";
 
 /**
@@ -196,6 +197,7 @@ const plugin: ESLint.Plugin = {
   meta: { name: "@handijitcom/config" },
   rules: {
     "button-has-type": buttonHasType,
+    "form-waits-for-its-reads": formWaitsForItsReads,
     "no-alert-in-live-region": noAlertInLiveRegion,
     "no-dropped-press": noDroppedPress,
     "no-planner-statistics": noPlannerStatistics,

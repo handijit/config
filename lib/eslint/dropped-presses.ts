@@ -1,11 +1,13 @@
-import type { Rule, Scope } from "eslint";
+import type { Rule } from "eslint";
 
-// ESLint's own types know only ESTree, which has no JSX: one loose node covers what the rule reads.
-type Node = {
-  type: string;
-  parent?: Node;
-  [key: string]: unknown;
-};
+import {
+  askForReasons,
+  isFunction,
+  nameOf,
+  reasonFor,
+  variableOf,
+} from "./nodes";
+import type { Node } from "./nodes";
 
 /** What a press is given as: a button's or a menu item's handler, a dialog's, a template action's. */
 const PRESSES = new Set([
@@ -27,19 +29,6 @@ const PRESSES = new Set([
 
 /** The package's rule, as a disabling comment names it. */
 const RULE = "handijit/no-dropped-press";
-
-const isFunction = ({ type }: Node): boolean =>
-  type === "ArrowFunctionExpression" ||
-  type === "FunctionExpression" ||
-  type === "FunctionDeclaration";
-
-/** The name of an object's property, of a JSX attribute or of the function called. */
-const nameOf = (node: Node | undefined): string | undefined => {
-  if (node?.type === "MemberExpression")
-    return nameOf(node["property"] as Node);
-  const name = node?.["name"] ?? node?.["value"];
-  return typeof name === "string" ? name : undefined;
-};
 
 const has = (members: unknown, name: string): boolean =>
   (members as Node[]).some(
@@ -80,9 +69,7 @@ const noDroppedPress: Rule.RuleModule = {
     messages: {
       dropped:
         "The press ({{press}}) throws its promise away: the button does not say it is at work and takes a second press. Answer the promise (`() => work()`) to a component that waits for it (app-kit's `WriteButton`, with `isWrite={false}` for reading), or give the button `isLoading`. Meant so? Disable the rule on the line and say why after ` -- `.",
-      reason:
-        `Say why ${RULE} is off here: ` +
-        "`-- the reason` at the comment's end.",
+      reason: reasonFor(RULE),
     },
     schema: [],
   },
@@ -90,19 +77,9 @@ const noDroppedPress: Rule.RuleModule = {
     const { sourceCode } = context;
     const reported = new Set<Node>();
 
-    const variableOf = (identifier: Node): Scope.Variable | undefined => {
-      let scope: Scope.Scope | null = sourceCode.getScope(
-        identifier as unknown as Rule.Node
-      );
-      while (scope !== null) {
-        const found = scope.set.get(identifier["name"] as string);
-        if (found !== undefined) return found;
-        scope = scope.upper;
-      }
-      return undefined;
-    };
     const definitionOf = (identifier: Node): Node | undefined =>
-      variableOf(identifier)?.defs[0]?.node as unknown as Node | undefined;
+      variableOf(context, identifier)?.defs[0]?.node as unknown as
+        Node | undefined;
 
     /** The function an expression stands for, through a name and `useCallback`. */
     const functionOf = (node: Node | null | undefined): Node | undefined => {
@@ -184,16 +161,7 @@ const noDroppedPress: Rule.RuleModule = {
 
     return {
       Program() {
-        for (const comment of sourceCode.getAllComments())
-          if (
-            /^\s*eslint-disable/u.test(comment.value) &&
-            comment.value.includes(RULE) &&
-            !/\s--\s+\S/u.test(comment.value)
-          )
-            context.report({
-              loc: comment.loc as NonNullable<typeof comment.loc>,
-              messageId: "reason",
-            });
+        askForReasons(context, RULE);
       },
       JSXAttribute(given: Rule.Node) {
         const node = given as unknown as Node;

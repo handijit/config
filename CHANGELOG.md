@@ -7,6 +7,21 @@ and the package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-27
+
+### Added
+
+- `handijit/form-waits-for-its-reads`: in a component that draws app-kit's `WriteFormDialog`, a `useLoad` that is not in
+  the dialog's `reads` is an error, in a library's React files and an app's renderer. Such a form can be saved
+  before the read arrives, with the last choice's data, or after it failed. A dialog with `isWrite={false}` and the
+  reads of another component pass. The building block is `formReads`; the Next and React Native presets do not carry it.
+
+### Upgrading
+
+- Needs `@handijitcom/app-kit` 8.26: keep `useLoad`'s answer whole and give it, `reads={[plan, accounts]}`. For a read
+  the form writes nothing from, `// eslint-disable-next-line handijit/form-waits-for-its-reads -- the reason`; the reason
+  is required.
+
 ## [1.8.0] - 2026-12-26
 
 ### Added

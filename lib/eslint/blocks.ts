@@ -142,6 +142,21 @@ const pressedWork = ({
 ];
 
 /**
+ * A form waits for what it reads (`handijit/form-waits-for-its-reads`): every `useLoad` of a
+ * component that draws app-kit's `WriteFormDialog` stands in the dialog's `reads`.
+ */
+const formReads = ({
+  files = ["**/*.tsx"],
+}: FilesOption = {}): Linter.Config[] => [
+  {
+    name: "handijit/form-reads",
+    files,
+    plugins: { handijit: plugin },
+    rules: { "handijit/form-waits-for-its-reads": "error" },
+  },
+];
+
+/**
  * No `ANALYZE` and no `PRAGMA optimize` (`handijit/no-planner-statistics`): SQLite plans in the
  * code and in the tests as it does in a program, without statistics.
  */
@@ -193,6 +208,7 @@ export {
   buttonTypes,
   ignores,
   plannerStatistics,
+  formReads,
   pressedWork,
   prettier,
   publicApi,
